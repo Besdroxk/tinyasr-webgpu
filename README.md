@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="https://github.com/Besdroxk/tinyasr-webgpu"><img src="https://raw.githubusercontent.com/Besdroxk/tinyasr-webgpu/main/assets/banner.jpg" alt="TinyASR WebGPU" width="100%"></a>
+  <a href="https://github.com/Besdroxk/tinyasr-webgpu"><img src="https://raw.githubusercontent.com/Besdroxk/tinyasr-webgpu/main/assets/banner.png" alt="TinyASR WebGPU" width="100%"></a>
 </p>
 
 <h1 align="center">tinyasr-webgpu</h1>
@@ -18,7 +18,7 @@
 </p>
 
 <p align="center">
-  <a href="https://www.npmjs.com/package/tinyasr-webgpu">npm</a> ·
+  <a href="https://www.npmjs.com/package/tinyasr-webgpu"><b>npm package</b></a> ·
   <a href="#install">Install</a> ·
   <a href="docs/api.md">API</a> ·
   <a href="docs/models.md">Models</a> ·
@@ -50,6 +50,8 @@ On recordings, the word error rates of the two are equal within 0.3 percentage p
 ```sh
 npm install tinyasr-webgpu
 ```
+
+Package page: [npmjs.com/package/tinyasr-webgpu](https://www.npmjs.com/package/tinyasr-webgpu)
 
 ## Transcribe a recording
 
