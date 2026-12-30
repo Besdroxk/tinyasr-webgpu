@@ -1,0 +1,29 @@
+{
+ "model": "bn",
+ "lang": "bn",
+ "mode": "file",
+ "recordings": 43,
+ "minutes": 9.8,
+ "browser": "159.0.4402.78",
+ "webgpu": {
+  "wer": 11.98,
+  "cer": 3.17,
+  "errors": 103,
+  "words": 860
+ },
+ "wasm": {
+  "wer": 11.98,
+  "cer": 3.17,
+  "errors": 103,
+  "words": 860
+ },
+ "identicalTexts": 43,
+ "differentWordsPercent": 0,
+ "wordTimes": {
+  "compared": 1708,
+  "equalPercent": 97.4,
+  "within40msPercent": 98.8,
+  "meanMs": 1.7,
+  "maxMs": 160
+ }
+}

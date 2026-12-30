@@ -1,0 +1,29 @@
+{
+ "model": "en-ru-uk",
+ "lang": "en",
+ "mode": "stream",
+ "recordings": 16,
+ "minutes": 2.5,
+ "browser": "159.0.4402.78",
+ "webgpu": {
+  "wer": 9.33,
+  "cer": 5.99,
+  "errors": 28,
+  "words": 300
+ },
+ "wasm": {
+  "wer": 10,
+  "cer": 6.1,
+  "errors": 30,
+  "words": 300
+ },
+ "identicalTexts": 15,
+ "differentWordsPercent": 0.68,
+ "wordTimes": {
+  "compared": 588,
+  "equalPercent": 98.6,
+  "within40msPercent": 100,
+  "meanMs": 0.5,
+  "maxMs": 40
+ }
+}

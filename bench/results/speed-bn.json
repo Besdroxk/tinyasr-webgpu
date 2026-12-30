@@ -1,0 +1,439 @@
+{
+ "model": "bn",
+ "audioSeconds": 60,
+ "cpu": "AMD Ryzen 7 5700X 8-Core Processor",
+ "os": "Windows 11 Pro",
+ "configurations": {
+  "webgpu, 1 thread": {
+   "info": {
+    "backend": "webgpu",
+    "components": {
+     "encoder": "webgpu",
+     "decoder": "wasm",
+     "vad": "wasm",
+     "features": "wasm",
+     "paragraphs": "wasm",
+     "languageId": "wasm"
+    },
+    "languages": [
+     "bn"
+    ],
+    "architecture": "zapformer",
+    "threads": 1,
+    "gpu": {
+     "vendor": "amd",
+     "architecture": "rdna-2",
+     "description": ""
+    },
+    "timing": {
+     "download": 282.3950001001358,
+     "load": 152.45999991893768
+    }
+   },
+   "load": [
+    {
+     "total": 634,
+     "files": 469,
+     "prepare": 155
+    },
+    {
+     "total": 443,
+     "files": 285,
+     "prepare": 152
+    },
+    {
+     "total": 449,
+     "files": 291,
+     "prepare": 152
+    },
+    {
+     "total": 447,
+     "files": 288,
+     "prepare": 152
+    },
+    {
+     "total": 445,
+     "files": 289,
+     "prepare": 150
+    },
+    {
+     "total": 442,
+     "files": 287,
+     "prepare": 149
+    },
+    {
+     "total": 443,
+     "files": 287,
+     "prepare": 149
+    },
+    {
+     "total": 431,
+     "files": 279,
+     "prepare": 146
+    },
+    {
+     "total": 443,
+     "files": 286,
+     "prepare": 151
+    },
+    {
+     "total": 436,
+     "files": 282,
+     "prepare": 148
+    },
+    {
+     "total": 440,
+     "files": 282,
+     "prepare": 152
+    }
+   ],
+   "file60s": {
+    "beam4s": 0.876,
+    "beam1s": 0.561,
+    "rtfBeam4": 0.0146
+   },
+   "stream": {
+    "rtf": 0.0792,
+    "per100ms": {
+     "p50": 0.4,
+     "p95": 35.1,
+     "max": 137.1
+    }
+   },
+   "live": {
+    "lagMs": {
+     "p50": 14.5,
+     "p95": 82.8,
+     "max": 88.1
+    },
+    "finishMs": 169.7
+   },
+   "memoryMiB": {
+    "wasm": 16.8,
+    "gpu": 149.1,
+    "gpuPeak": 149.1
+   }
+  },
+  "webgpu, 4 threads": {
+   "info": {
+    "backend": "webgpu",
+    "components": {
+     "encoder": "webgpu",
+     "decoder": "wasm",
+     "vad": "wasm",
+     "features": "wasm",
+     "paragraphs": "wasm",
+     "languageId": "wasm"
+    },
+    "languages": [
+     "bn"
+    ],
+    "architecture": "zapformer",
+    "threads": 4,
+    "gpu": {
+     "vendor": "amd",
+     "architecture": "rdna-2",
+     "description": ""
+    },
+    "timing": {
+     "download": 285.83000004291534,
+     "load": 142.92499995231628
+    }
+   },
+   "load": [
+    {
+     "total": 645,
+     "files": 478,
+     "prepare": 156
+    },
+    {
+     "total": 443,
+     "files": 286,
+     "prepare": 150
+    },
+    {
+     "total": 457,
+     "files": 305,
+     "prepare": 145
+    },
+    {
+     "total": 449,
+     "files": 298,
+     "prepare": 145
+    },
+    {
+     "total": 437,
+     "files": 289,
+     "prepare": 142
+    },
+    {
+     "total": 437,
+     "files": 286,
+     "prepare": 144
+    },
+    {
+     "total": 436,
+     "files": 287,
+     "prepare": 143
+    },
+    {
+     "total": 435,
+     "files": 288,
+     "prepare": 141
+    },
+    {
+     "total": 441,
+     "files": 290,
+     "prepare": 146
+    },
+    {
+     "total": 438,
+     "files": 287,
+     "prepare": 145
+    },
+    {
+     "total": 434,
+     "files": 286,
+     "prepare": 143
+    }
+   ],
+   "file60s": {
+    "beam4s": 0.686,
+    "beam1s": 0.491,
+    "rtfBeam4": 0.0114
+   },
+   "stream": {
+    "rtf": 0.07,
+    "per100ms": {
+     "p50": 0.4,
+     "p95": 26.2,
+     "max": 106.8
+    }
+   },
+   "live": {
+    "lagMs": {
+     "p50": 13.9,
+     "p95": 65.5,
+     "max": 75
+    },
+    "finishMs": 141.2
+   },
+   "memoryMiB": {
+    "wasm": 64,
+    "gpu": 149.1,
+    "gpuPeak": 149.1
+   }
+  },
+  "wasm, 1 thread": {
+   "info": {
+    "backend": "wasm",
+    "components": {
+     "encoder": "wasm",
+     "decoder": "wasm",
+     "vad": "wasm",
+     "features": "wasm",
+     "paragraphs": "wasm",
+     "languageId": "wasm"
+    },
+    "languages": [
+     "bn"
+    ],
+    "architecture": "original (tinyasr 10), relaxed SIMD",
+    "threads": 1,
+    "timing": {
+     "download": 180.17499995231628,
+     "load": 166.2300000190735
+    }
+   },
+   "load": [
+    {
+     "total": 565,
+     "files": 384,
+     "prepare": 172
+    },
+    {
+     "total": 355,
+     "files": 180,
+     "prepare": 169
+    },
+    {
+     "total": 354,
+     "files": 179,
+     "prepare": 169
+    },
+    {
+     "total": 351,
+     "files": 179,
+     "prepare": 166
+    },
+    {
+     "total": 354,
+     "files": 179,
+     "prepare": 168
+    },
+    {
+     "total": 371,
+     "files": 181,
+     "prepare": 184
+    },
+    {
+     "total": 354,
+     "files": 181,
+     "prepare": 167
+    },
+    {
+     "total": 354,
+     "files": 178,
+     "prepare": 169
+    },
+    {
+     "total": 352,
+     "files": 180,
+     "prepare": 166
+    },
+    {
+     "total": 353,
+     "files": 181,
+     "prepare": 165
+    },
+    {
+     "total": 353,
+     "files": 180,
+     "prepare": 166
+    }
+   ],
+   "file60s": {
+    "beam4s": 9.88,
+    "beam1s": 9.214,
+    "rtfBeam4": 0.1647
+   },
+   "stream": {
+    "rtf": 1.0794,
+    "per100ms": {
+     "p50": 0.4,
+     "p95": 357.2,
+     "max": 1876.7
+    }
+   },
+   "live": {
+    "lagMs": {
+     "p50": 802.8,
+     "p95": 1748.8,
+     "max": 2045.7
+    },
+    "finishMs": 1924.5
+   },
+   "memoryMiB": {
+    "wasm": 99.3,
+    "gpu": 0,
+    "gpuPeak": 0
+   }
+  },
+  "wasm, 4 threads": {
+   "info": {
+    "backend": "wasm",
+    "components": {
+     "encoder": "wasm",
+     "decoder": "wasm",
+     "vad": "wasm",
+     "features": "wasm",
+     "paragraphs": "wasm",
+     "languageId": "wasm"
+    },
+    "languages": [
+     "bn"
+    ],
+    "architecture": "original (tinyasr 10), relaxed SIMD",
+    "threads": 4,
+    "timing": {
+     "download": 179.72000002861023,
+     "load": 177.10000002384186
+    }
+   },
+   "load": [
+    {
+     "total": 577,
+     "files": 383,
+     "prepare": 183
+    },
+    {
+     "total": 353,
+     "files": 180,
+     "prepare": 167
+    },
+    {
+     "total": 353,
+     "files": 179,
+     "prepare": 169
+    },
+    {
+     "total": 365,
+     "files": 189,
+     "prepare": 171
+    },
+    {
+     "total": 366,
+     "files": 194,
+     "prepare": 167
+    },
+    {
+     "total": 363,
+     "files": 191,
+     "prepare": 167
+    },
+    {
+     "total": 355,
+     "files": 182,
+     "prepare": 168
+    },
+    {
+     "total": 362,
+     "files": 188,
+     "prepare": 169
+    },
+    {
+     "total": 351,
+     "files": 190,
+     "prepare": 156
+    },
+    {
+     "total": 349,
+     "files": 178,
+     "prepare": 165
+    },
+    {
+     "total": 362,
+     "files": 180,
+     "prepare": 177
+    }
+   ],
+   "file60s": {
+    "beam4s": 3.341,
+    "beam1s": 2.973,
+    "rtfBeam4": 0.0557
+   },
+   "stream": {
+    "rtf": 0.3949,
+    "per100ms": {
+     "p50": 0.3,
+     "p95": 144.5,
+     "max": 705.1
+    }
+   },
+   "live": {
+    "lagMs": {
+     "p50": 82.5,
+     "p95": 327,
+     "max": 393.6
+    },
+    "finishMs": 904.8
+   },
+   "memoryMiB": {
+    "wasm": 140.5,
+    "gpu": 0,
+    "gpuPeak": 0
+   }
+  }
+ },
+ "browser": "159.0.4402.78"
+}
