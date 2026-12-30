@@ -1,6 +1,32 @@
-# tinyasr-webgpu
+<p align="center">
+  <a href="https://github.com/Besdroxk/tinyasr-webgpu"><img src="https://raw.githubusercontent.com/Besdroxk/tinyasr-webgpu/main/assets/banner.jpg" alt="TinyASR WebGPU" width="100%"></a>
+</p>
 
-Speech recognition that runs entirely in the browser. This is [TinyASR](https://github.com/dkaraush/tinyasr) with its neural encoder on **WebGPU**, plus the original WebAssembly build as an optional second backend.
+<h1 align="center">tinyasr-webgpu</h1>
+
+<p align="center">
+  <b>Speech recognition that runs entirely in the browser, on WebGPU.</b><br>
+  Live and recorded speech, word timestamps, punctuation. No server.
+</p>
+
+<p align="center">
+  <a href="https://www.npmjs.com/package/tinyasr-webgpu"><img src="https://img.shields.io/npm/v/tinyasr-webgpu?color=06b6d4&label=npm" alt="npm version"></a>
+  <a href="https://www.npmjs.com/package/tinyasr-webgpu"><img src="https://img.shields.io/npm/dm/tinyasr-webgpu?color=06b6d4" alt="npm downloads"></a>
+  <a href="https://github.com/Besdroxk/tinyasr-webgpu/blob/main/LICENSE"><img src="https://img.shields.io/npm/l/tinyasr-webgpu?color=06b6d4" alt="License: Apache-2.0"></a>
+  <img src="https://img.shields.io/badge/types-included-06b6d4" alt="TypeScript types included">
+  <img src="https://img.shields.io/badge/runtime_dependencies-0-06b6d4" alt="No runtime dependencies">
+</p>
+
+<p align="center">
+  <a href="https://www.npmjs.com/package/tinyasr-webgpu">npm</a> ·
+  <a href="#install">Install</a> ·
+  <a href="docs/api.md">API</a> ·
+  <a href="docs/models.md">Models</a> ·
+  <a href="docs/benchmarks.md">Benchmarks</a> ·
+  <a href="docs/browsers.md">Browser support</a>
+</p>
+
+This is [TinyASR](https://github.com/dkaraush/tinyasr) with its neural encoder on **WebGPU**, plus the original WebAssembly build as an optional second backend.
 
 - 38 model files covering TinyASR's languages, 30 to 40 MB each, among them Ukrainian, English and Russian in one file
 - live transcription with interim words, and full-context transcription of recordings
