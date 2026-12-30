@@ -1,6 +1,6 @@
 {
   "name": "tinyasr-webgpu",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "On-device multilingual speech recognition in the browser: TinyASR with its neural encoder on WebGPU, and the original WebAssembly build as an optional backend. Streaming, word timestamps, punctuation, language identification.",
   "keywords": [
     "speech-recognition",

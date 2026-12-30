@@ -11,8 +11,7 @@
 
 <p align="center">
   <a href="https://www.npmjs.com/package/tinyasr-webgpu"><img src="https://img.shields.io/npm/v/tinyasr-webgpu?color=06b6d4&label=npm" alt="npm version"></a>
-  <a href="https://www.npmjs.com/package/tinyasr-webgpu"><img src="https://img.shields.io/npm/dm/tinyasr-webgpu?color=06b6d4" alt="npm downloads"></a>
-  <a href="https://github.com/Besdroxk/tinyasr-webgpu/blob/main/LICENSE"><img src="https://img.shields.io/npm/l/tinyasr-webgpu?color=06b6d4" alt="License: Apache-2.0"></a>
+  <a href="https://github.com/Besdroxk/tinyasr-webgpu/blob/main/LICENSE"><img src="https://img.shields.io/github/license/Besdroxk/tinyasr-webgpu?color=06b6d4" alt="License: Apache-2.0"></a>
   <img src="https://img.shields.io/badge/types-included-06b6d4" alt="TypeScript types included">
   <img src="https://img.shields.io/badge/runtime_dependencies-0-06b6d4" alt="No runtime dependencies">
 </p>

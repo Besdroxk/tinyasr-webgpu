@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.1
+
+Documentation only: new banner and badges in the README.
+
 ## 0.1.0
 
 First version: WebGPU and WebAssembly backends, streaming, whole recordings, language identification, paragraphs,
