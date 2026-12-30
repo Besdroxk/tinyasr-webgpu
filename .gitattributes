@@ -1,0 +1,4 @@
+* text=auto eol=lf
+*.wasm binary
+native/tinyasr/** linguist-vendored
+src/models.ts linguist-generated

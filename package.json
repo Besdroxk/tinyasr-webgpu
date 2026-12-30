@@ -1,0 +1,77 @@
+{
+  "name": "tinyasr-webgpu",
+  "version": "0.1.0",
+  "description": "On-device multilingual speech recognition in the browser: TinyASR with its neural encoder on WebGPU, and the original WebAssembly build as an optional backend. Streaming, word timestamps, punctuation, language identification.",
+  "keywords": [
+    "speech-recognition",
+    "speech-to-text",
+    "asr",
+    "webgpu",
+    "wgsl",
+    "streaming",
+    "transcription",
+    "tinyasr",
+    "wasm",
+    "browser",
+    "on-device"
+  ],
+  "license": "Apache-2.0",
+  "author": "besdroxk",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Besdroxk/tinyasr-webgpu.git"
+  },
+  "homepage": "https://github.com/Besdroxk/tinyasr-webgpu#readme",
+  "bugs": {
+    "url": "https://github.com/Besdroxk/tinyasr-webgpu/issues"
+  },
+  "type": "module",
+  "sideEffects": false,
+  "types": "./dist/types/index.d.ts",
+  "module": "./dist/index.js",
+  "main": "./dist/index.js",
+  "exports": {
+    ".": {
+      "types": "./dist/types/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./worker.js": "./dist/worker.js",
+    "./wasm/*": "./dist/wasm/*",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "src",
+    "docs",
+    "NOTICE",
+    "CHANGELOG.md"
+  ],
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "build:core": "bash scripts/build-core.sh",
+    "typecheck": "tsc -p .",
+    "test": "npm run typecheck && node test/unit.test.mjs && node test/api.test.mjs",
+    "test:extra": "node test/extra.test.mjs && node test/limits.test.mjs",
+    "test:encoder": "node test/encoder.test.mjs",
+    "test:bundlers": "node test/bundlers.test.mjs",
+    "bench:accuracy": "node bench/accuracy.mjs",
+    "bench:speed": "node bench/speed.mjs",
+    "demo": "node scripts/serve.mjs",
+    "prepack": "npm run build"
+  },
+  "devDependencies": {
+    "@rollup/plugin-node-resolve": "^16.1.0",
+    "@webgpu/types": "^0.1.74",
+    "esbuild": "^0.28.2",
+    "playwright-core": "^1.66.1",
+    "rollup": "^5.2.1",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
+    "webgpu": "^0.6.2",
+    "webpack": "^5.114.5",
+    "webpack-cli": "^8.0.0"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

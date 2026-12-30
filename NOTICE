@@ -1,0 +1,16 @@
+tinyasr-webgpu
+Copyright 2026 besdroxk
+
+Licensed under the Apache License 2.0 (LICENSE), like TinyASR (https://github.com/dkaraush/tinyasr), of which this is a
+port. It contains or derives from these parts of TinyASR:
+
+- dist/wasm/tinyasr.wasm, tinyasr-relaxed.wasm, tinyasr-mt.wasm, tinyasr-mt-relaxed.wasm: TinyASR's published
+  WebAssembly builds (commit c2e03f26442ab2e4b9e14c3919a85eede2f86d84), unchanged.
+- dist/wasm/tinyasr-core.wasm, tinyasr-core-mt.wasm: built from TinyASR's Rust sources of the same commit, changed so
+  that the neural encoder runs outside of them and the decoder is faster (the repository's native/ and
+  scripts/patch-core.py).
+- src/webgpu: a reimplementation in TypeScript and WGSL of TinyASR's encoders, written after its Rust sources.
+- src/microphone.ts: the resampling of TinyASR's web demo.
+
+Not contained, but downloaded at run time: TinyASR's models (Apache License 2.0; trained primarily on YODAS v3, CC BY 3.0;
+the Uzbek model in collaboration with kotib.ai) and Silero VAD (https://github.com/snakers4/silero-vad, MIT).

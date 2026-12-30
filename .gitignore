@@ -1,0 +1,33 @@
+# dependencies and build output
+node_modules/
+dist/
+target/
+*.tgz
+*.tsbuildinfo
+
+# downloads and caches (scripts/get-models.sh, scripts/get-audio.sh)
+.cache/
+.upstream/
+/models/
+
+# secrets and machine-local settings
+.npmrc
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.local
+.claude/
+
+# private notes
+INIT-PROMPT.md
+
+# logs, editors, systems
+*.log
+coverage/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
