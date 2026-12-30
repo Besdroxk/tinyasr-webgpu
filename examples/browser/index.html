@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>tinyasr-webgpu demo</title><link rel="icon" href="data:,">
+<style>
+  :root { color-scheme: light dark; --line: color-mix(in srgb, currentColor 18%, transparent); --dim: color-mix(in srgb, currentColor 62%, transparent); --accent: #2f6fed; --bad: #c62f2f; }
+  * { box-sizing: border-box; } body { font: 16px/1.5 system-ui, sans-serif; max-width: 860px; margin: 0 auto; padding: 24px 16px 60px; }
+  h1 { font-size: 1.4rem; margin: 0 0 4px; } p { margin: 0 0 16px; color: var(--dim); }
+  fieldset { border: 1px solid var(--line); border-radius: 10px; margin: 0 0 14px; padding: 12px 14px; display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: end; } legend { padding: 0 6px; font-weight: 600; }
+  label { display: grid; gap: 2px; font-size: .85rem; color: var(--dim); } label.row { display: flex; align-items: center; gap: 6px; }
+  select, button, input { font: inherit; color: inherit; } select, button { padding: 6px 10px; border: 1px solid var(--line); border-radius: 7px; background: Canvas; max-width: 100%; }
+  button { cursor: pointer; } button.main { background: var(--accent); border-color: var(--accent); color: #fff; } button:disabled { opacity: .45; cursor: default; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  progress { width: 100%; height: 8px; accent-color: var(--accent); } #status { flex-basis: 100%; font-size: .9rem; min-height: 1.5em; } #status.bad { color: var(--bad); }
+  dl { display: grid; grid-template-columns: max-content 1fr; gap: 2px 14px; margin: 0; font-size: .9rem; width: 100%; } dt { color: var(--dim); } dd { margin: 0; overflow-wrap: anywhere; }
+  #out { min-height: 160px; border: 1px solid var(--line); border-radius: 10px; padding: 14px; white-space: pre-wrap; font-size: 1.1rem; } #out .open { color: var(--dim); } #out .tail { color: var(--dim); font-style: italic; } #out small { font-size: .65em; color: var(--dim); margin-right: 3px; }
+</style>
+<h1>tinyasr-webgpu</h1>
+<p>Speech recognition in this browser. The audio never leaves the device; only the model is downloaded.</p>
+<fieldset><legend>1. Model</legend>
+  <label>Languages <select id="model"></select></label>
+  <label>Backend <select id="backend"><option value="webgpu">WebGPU</option><option value="wasm">WebAssembly</option><option value="auto">Auto (WebGPU, else WebAssembly)</option></select></label>
+  <button id="load" class="main">Load</button><button id="cancel" hidden>Cancel</button>
+  <progress id="bar" max="1" value="0" aria-label="Download" hidden></progress>
+  <div id="status" role="status"></div>
+</fieldset>
+<fieldset id="use" disabled><legend>2. Speech</legend>
+  <label>Spoken language <select id="lang"></select></label>
+  <label>Beam <select id="beam"><option>4</option><option value="1">1 (fastest)</option><option>8</option></select></label>
+  <button id="mic" class="main">Start microphone</button>
+  <label>Audio or video file <input id="file" type="file" accept="audio/*,video/*"></label>
+  <label class="row"><input id="times" type="checkbox"> word times</label>
+</fieldset>
+<div id="out" aria-live="off" lang=""></div>
+<p id="note"></p>
+<fieldset><legend>What is running</legend><dl id="info"><dt>Backend</dt><dd>none yet</dd></dl></fieldset>
+<script type="module">
+import { MODELS, TinyAsr, decodeAudio, getCapabilities, wordsToText } from '../../dist/index.js';
+const $ = (id) => document.getElementById(id), q = new URLSearchParams(location.search), mb = (n) => (n / 1e6).toFixed(1) + ' MB';
+const name = (l) => { try { return new Intl.DisplayNames('en', { type: 'language' }).of(l.replace('_latn', '-Latn').replace('_', '-')); } catch { return l; } };
+let asr, session, loading, timer;
+$('model').append(...Object.entries(MODELS).map(([k, m]) => new Option(`${m.languages.filter((l) => !/^ar-/.test(l)).map(name).join(', ')} (${mb(m.size)})`, k)));
+$('model').value = q.get('model') ?? 'en-ru-uk'; $('backend').value = q.get('backend') ?? 'webgpu';
+const status = (t, bad = false) => { $('status').textContent = t; $('status').className = bad ? 'bad' : ''; };
+const show = (committed, open = [], tail = []) => {
+  const o = $('out'); o.replaceChildren(); let before = '';
+  const add = (ws, cls) => { for (const w of ws) { const s = document.createElement('span'); s.className = cls; if (!w.join && before && !before.endsWith('\n')) o.append(' '); if ($('times').checked && w.text.trim()) { const t = document.createElement('small'); t.textContent = w.start.toFixed(1); s.append(t); } s.append(w.text); o.append(s); before = w.text; } };
+  add(committed, ''); add(open, 'open'); add(tail, 'tail');
+};
+const facts = async () => {
+  if (!asr) return; const i = asr.info, m = await asr.memory().catch(() => null), on = (b) => Object.entries(i.components).filter(([, v]) => v === b).map(([k]) => k).join(', ');
+  const rows = [['Backend', i.backend + (i.fallbackReason ? ` (instead of WebGPU: ${i.fallbackReason})` : '')], ['On the GPU', on('webgpu') || 'nothing'], ['On the CPU', on('wasm')], ['Encoder', i.architecture], ...(i.gpu ? [['GPU', [i.gpu.vendor, i.gpu.architecture, i.gpu.description].filter(Boolean).join(' ')]] : [['CPU threads', String(i.threads)]]), ['Loading', `${Math.round(i.timing.download)} ms files, ${Math.round(i.timing.load)} ms preparation`], ...(m ? [['Memory', `${mb(m.wasm)} WebAssembly, ${mb(m.gpu)} GPU`]] : [])];
+  $('info').replaceChildren(...rows.flatMap(([k, v]) => { const a = document.createElement('dt'), b = document.createElement('dd'); a.textContent = k; b.textContent = v; return [a, b]; }));
+};
+$('load').onclick = async () => {
+  loading = new AbortController(); $('load').disabled = true; $('cancel').hidden = $('bar').hidden = false; $('use').disabled = true;
+  await session?.abort(); session = undefined; await asr?.dispose(); asr = undefined;
+  try {
+    asr = await TinyAsr.create({
+      model: $('model').value, backend: $('backend').value, signal: loading.signal, modelBaseUrl: q.get('models') ?? undefined,
+      onProgress(p) { if (p.asset !== 'model') return; if (p.phase === 'download') { if (p.total) $('bar').value = p.loaded / p.total; status(`${p.cached ? 'From the cache' : 'Downloading'}: ${mb(p.loaded)} of ${mb(p.total)}`); } else if (p.phase === 'load') status('Preparing the model...'); },
+    });
+    const ls = asr.info.languages; $('lang').replaceChildren(...(ls.length > 1 ? [new Option('Detect', 'auto')] : []), ...ls.map((l) => new Option(name(l), l))); if (q.get('lang')) $('lang').value = q.get('lang');
+    status('Ready.'); $('use').disabled = false; await facts();
+  } catch (e) { status(e.name === 'AbortError' ? 'Cancelled.' : e.message, e.name !== 'AbortError'); }
+  $('load').disabled = false; $('cancel').hidden = $('bar').hidden = true;
+};
+$('cancel').onclick = () => loading?.abort();
+const stopped = () => { clearInterval(timer); session = undefined; $('mic').textContent = 'Start microphone'; $('mic').disabled = $('file').disabled = $('lang').disabled = false; void facts(); };
+$('mic').onclick = async () => {
+  if (session) { $('mic').disabled = true; const s = session; try { await s.finish(); show(s.committed); status('Stopped.'); } catch (e) { status(e.message, true); } stopped(); return; }
+  const s = session = asr.stream({ language: $('lang').value, beam: +$('beam').value }); show([]);
+  let open = [], tail = []; $('out').lang = s.language ?? '';
+  s.on('event', (e) => { if (e.type === 'partial') ({ open, tail } = e); else if (e.type !== 'eou') open = []; });
+  s.on('update', () => show(s.committed, open, tail)); s.on('language', (l) => { $('out').lang = l.language; status(`Listening: ${name(l.language)}`); });
+  s.on('error', (e) => { status(e.message, true); stopped(); });
+  $('mic').textContent = 'Stop'; $('file').disabled = $('lang').disabled = true;
+  try { await s.startMicrophone(); status('Listening.'); timer = setInterval(() => { $('note').textContent = `Audio waiting: ${s.backlog.toFixed(1)} s`; }, 250); }
+  catch (e) { await s.abort(); status(e.message, true); stopped(); }
+};
+$('file').onchange = async () => {
+  const f = $('file').files[0]; if (!f) return; $('use').disabled = true; $('bar').hidden = false; $('bar').value = 0; show([]);
+  try {
+    status('Recognizing...'); const words = [];
+    const r = await asr.transcribe(await decodeAudio(f), { language: $('lang').value, beam: +$('beam').value, onProgress: (p) => { $('bar').value = p; }, onSegment: (s) => { words.push(...s.words); show(words); } });
+    show(r.words); $('times').onchange = () => show(r.words); status(`Done (${name(r.language)}).`); $('note').textContent = `${r.duration.toFixed(1)} s of audio in ${r.elapsed.toFixed(2)} s: ${(r.duration / r.elapsed).toFixed(0)} times faster than real time`;
+  } catch (e) { status(e.message, true); }
+  $('file').value = ''; $('use').disabled = false; $('bar').hidden = true; void facts();
+};
+const c = await getCapabilities(); if (!c.webgpu.available) status(`WebGPU is not available here (${c.webgpu.reason}). The WebAssembly backend works.`);
+</script>
+</html>
