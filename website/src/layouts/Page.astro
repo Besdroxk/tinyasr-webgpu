@@ -1,0 +1,48 @@
+---
+import '../styles/site.css';
+import { NPM, REPOSITORY, to } from '../site';
+interface Props { title?: string; description: string }
+const { title, description } = Astro.props;
+const full = title ? `${title} | TinyASR WebGPU` : 'TinyASR WebGPU: speech recognition in the browser';
+const path = Astro.url.pathname, here = (p: string) => (path.startsWith(to(p)) ? 'page' : undefined);
+const canonical = new URL(path, Astro.site);
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{full}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" type="image/svg+xml" href={to('favicon.svg')} />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={full} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={new URL(to('og.png'), Astro.site)} />
+    <meta name="twitter:card" content="summary_large_image" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="top">
+      <div class="wrap">
+        <a class="brand" href={to()}><img src={to('favicon.svg')} width="28" height="28" alt="" />TinyASR WebGPU</a>
+        <nav aria-label="Site">
+          <a href={to('demo/')} aria-current={here('demo/')}>Demo</a>
+          <a href={to('docs/api/')} aria-current={here('docs/')}>Docs</a>
+          <a href={REPOSITORY}>GitHub</a>
+          <a href={NPM}>npm</a>
+        </nav>
+      </div>
+    </header>
+    <main id="main"><slot /></main>
+    <footer class="bottom">
+      <div class="wrap">Apache License 2.0, like <a href="https://github.com/dkaraush/tinyasr">TinyASR</a>, which this project is a port of.</div>
+    </footer>
+    <script>
+      import { register } from '../isolation';
+      register();
+    </script>
+  </body>
+</html>

@@ -1,0 +1,22 @@
+{
+  "name": "tinyasr-webgpu-website",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "typecheck": "tsc -p .",
+    "test": "node test/links.mjs",
+    "test:browser": "node test/browser.mjs"
+  },
+  "dependencies": {
+    "tinyasr-webgpu": "file:.."
+  },
+  "devDependencies": {
+    "@astrojs/markdown-satteri": "^0.5.1",
+    "@types/node": "^26.6.12",
+    "astro": "^7.5.5",
+    "typescript": "^7.1.2"
+  }
+}

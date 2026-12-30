@@ -1,0 +1,35 @@
+---
+import Page from '../layouts/Page.astro';
+import { to } from '../site';
+---
+<Page title="Demo" description="Try speech recognition on WebGPU with your microphone or a file. The audio never leaves your device.">
+  <div class="wrap demo">
+    <h1>Demo</h1>
+    <p class="lead">Your audio is recognized on this device and sent nowhere. Only the model is downloaded, from Hugging Face.</p>
+
+    <form class="panel" id="load-form">
+      <label>Languages <select id="model"></select></label>
+      <label>Runs on <select id="backend">
+        <option value="auto">WebGPU if available</option><option value="webgpu">WebGPU only</option><option value="wasm">WebAssembly (CPU)</option>
+      </select></label>
+      <button class="button main" id="load">Download and start</button>
+      <button class="button" id="cancel" type="button" hidden>Cancel</button>
+      <progress id="progress" max="1" value="0" aria-label="Progress" hidden></progress>
+    </form>
+    <p id="status" role="status"></p>
+
+    <fieldset class="panel" id="controls" disabled>
+      <legend class="hidden">Speech</legend>
+      <button class="button main" id="microphone" type="button">Start microphone</button>
+      <label class="button" id="file-label">Open a file<input class="hidden" id="file" type="file" accept="audio/*,video/*" /></label>
+      <label>Spoken language <select id="language"></select></label>
+      <label class="check"><input id="times" type="checkbox" /> Word times</label>
+      <button class="button" id="copy" type="button">Copy text</button>
+    </fieldset>
+
+    <div id="transcript" data-empty="The text appears here. You can also drop an audio or video file."></div>
+    <dl id="facts" aria-label="What is running"></dl>
+    <p>How it works: <a href={to('docs/architecture/')}>architecture</a>. Trouble? See <a href={to('docs/browsers/')}>browser support</a>.</p>
+  </div>
+  <script>import '../demo/main';</script>
+</Page>

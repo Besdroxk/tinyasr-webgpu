@@ -1,0 +1,5 @@
+{
+  "extends": "astro/tsconfigs/strict",
+  "compilerOptions": { "noEmit": true, "noUncheckedIndexedAccess": true, "skipLibCheck": true },
+  "include": [".astro/types.d.ts", "src/**/*.ts"]
+}

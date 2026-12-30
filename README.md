@@ -17,6 +17,7 @@
 </p>
 
 <p align="center">
+  <a href="https://besdroxk.github.io/tinyasr-webgpu/demo/"><b>Live demo</b></a> ·
   <a href="https://www.npmjs.com/package/tinyasr-webgpu"><b>npm package</b></a> ·
   <a href="#install">Install</a> ·
   <a href="docs/api.md">API</a> ·
@@ -128,6 +129,8 @@ npm test
 ```
 
 The browser tests drive an installed Microsoft Edge (`BROWSER_CHANNEL=chrome` for Chrome). `npm run build:core` rebuilds the WebAssembly core and needs Rust with the `wasm32-unknown-unknown` target and the `rust-src` component.
+
+The website with the demo is in [`website/`](website/README.md).
 
 ## License
 
