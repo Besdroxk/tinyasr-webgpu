@@ -1,3 +1,4 @@
+// Changed for tinyasr-webgpu by scripts/patch-core.py: an asynchronous encoder outside this library, faster decoding.
 //! Shallow-fusion context biasing for RNN-T / TDT beam search.
 //!
 //! Given raw context text (chat title, description/bio, video caption) or explicit phrases:
@@ -18,6 +19,10 @@ pub const DEFAULT_CONTEXT_SCORE: f32 = 1.3;
 
 /// Maximum number of extracted phrases kept in a context graph.
 const MAX_PHRASES: usize = 32;
+
+/// Most explicit phrases of a graph, and most tokens of a phrase.
+const MAX_NAMED: usize = 1024;
+const MAX_TOKENS: usize = 20;
 
 #[derive(Clone, Debug)]
 struct Node {
@@ -44,16 +49,28 @@ impl ContextGraph {
             return None;
         }
         let refs: Vec<&str> = phrases.iter().map(|s| s.as_str()).collect();
-        Self::from_phrases(pieces, allowed_ids, &refs, score)
+        Self::build(pieces, allowed_ids, &refs, &[], score)
+    }
+
+    /// Both: the rare words of `sources`, and `phrases` as they are.
+    pub fn from_hints(pieces: &[String], allowed_ids: &[u32], sources: &[(&str, f32)], phrases: &[&str], score: f32) -> Option<Self> {
+        let rare = extract_phrases(pieces, allowed_ids, sources, MAX_PHRASES);
+        let refs: Vec<&str> = rare.iter().map(|s| s.as_str()).collect();
+        Self::build(pieces, allowed_ids, &refs, phrases, score)
     }
 
     /// Build a context graph from explicit phrases using `pieces` and `allowed_ids`.
-    /// Returns `None` if none of the phrases encode into >= 2 valid tokens.
+    /// Returns `None` if none of the phrases can be written with the language's tokens.
     pub fn from_phrases(pieces: &[String], allowed_ids: &[u32], phrases: &[&str], score: f32) -> Option<Self> {
+        Self::build(pieces, allowed_ids, &[], phrases, score)
+    }
+
+    /// `rare`: found words, left out if one token writes them (the model knows those); `named`: explicit phrases.
+    fn build(pieces: &[String], allowed_ids: &[u32], rare: &[&str], named: &[&str], score: f32) -> Option<Self> {
         let score = if score > 0.0 && score.is_finite() { score } else { DEFAULT_CONTEXT_SCORE };
         let bpe = BpeEncoder::new(pieces, allowed_ids);
         let mut seqs: Vec<Vec<u32>> = Vec::new();
-        for &raw in phrases.iter().take(MAX_PHRASES * 2) {
+        for (&raw, least) in rare.iter().map(|p| (p, 2)).chain(named.iter().take(MAX_NAMED).map(|p| (p, 1))) {
             let trimmed = raw.trim();
             if trimmed.is_empty() {
                 continue;
@@ -70,8 +87,9 @@ impl ContextGraph {
                 variants.push(titled);
             }
             for v in variants {
-                if let Some(ids) = bpe.encode_phrase(&v) {
-                    if ids.len() >= 2 && ids.len() <= 12 && !seqs.contains(&ids) {
+                let inside = if v.starts_with(unspaced) { bpe.encode_from("", &v) } else { None };
+                for ids in bpe.encode_phrase(&v).into_iter().chain(inside) {
+                    if ids.len() >= least && ids.len() <= MAX_TOKENS && !seqs.contains(&ids) {
                         seqs.push(ids);
                     }
                 }
@@ -250,11 +268,16 @@ impl<'a> BpeEncoder<'a> {
     /// Encode a single word (prepends SentencePiece `▁`) using DP to find the minimum-piece,
     /// highest-frequency segmentation. Returns `None` if any byte cannot be covered.
     fn encode_word(&self, word: &str) -> Option<Vec<u32>> {
+        self.encode_from("▁", word)
+    }
+
+    /// `word` after `start`: "▁" where a word begins, "" inside a text without spaces.
+    fn encode_from(&self, start: &str, word: &str) -> Option<Vec<u32>> {
         if word.is_empty() {
             return None;
         }
         let mut s = String::with_capacity(word.len() + 3);
-        s.push('▁');
+        s.push_str(start);
         s.push_str(word);
         let n = s.len();
         // dp[i] = (piece_count, piece_id_sum, prev_byte_pos, piece_id)
@@ -460,6 +483,12 @@ fn ortho_flags(s: &str, mid_sentence: bool) -> (bool, bool, bool) {
     let is_camel = has_internal_upper || (first_upper && has_lower && s.chars().skip(1).any(|c| c.is_uppercase()));
     let is_mid_cap = mid_sentence && first_upper && has_lower;
     (is_mid_cap, is_camel, is_acronym)
+}
+
+/// A letter of a script written without spaces between words: Chinese, Japanese, Thai, Lao, Burmese, Khmer.
+fn unspaced(c: char) -> bool {
+    matches!(c, '\u{0E00}'..='\u{0EFF}' | '\u{1000}'..='\u{109F}' | '\u{1780}'..='\u{17FF}')
+        || c >= '\u{2E80}' && c.is_alphabetic() && !('\u{AC00}'..='\u{D7A3}').contains(&c)
 }
 
 fn to_lower(s: &str) -> String {

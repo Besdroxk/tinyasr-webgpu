@@ -5,6 +5,7 @@
 
 use alloc::{boxed::Box, string::String, vec::Vec};
 use core::cell::{Cell, RefCell};
+use core::ffi::c_char;
 use core::future::Future;
 use core::pin::Pin;
 use core::task::{Context, Poll, Waker};
@@ -157,6 +158,31 @@ pub unsafe extern "C" fn tinyasr_task_free(t: *mut Task) {
     }
 }
 
+/// # Safety: every p is null or a NUL-terminated string.
+unsafe fn hints(p: [*const c_char; 4], set: impl FnOnce(&[(&str, f32)], &[&str])) {
+    let [title, description, caption, phrases] = p.map(|p| unsafe { crate::ffi::text(p) });
+    let named: Vec<&str> = phrases.lines().collect();
+    set(&[(title, 2.0), (caption, 1.3), (description, 1.0)], &named); // the weights of tinyasr_session_set_context
+}
+
+/// As `tinyasr_session_set_context`, with phrases to favour as they are (one per line).
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn tinyasr_session_set_hints(s: *mut CSession, title: *const c_char, description: *const c_char, caption: *const c_char, phrases: *const c_char, score: f32) {
+    // SAFETY: s is null or came from tinyasr_session_new; the strings are null or NUL-terminated.
+    if let Some(s) = unsafe { s.as_mut() } {
+        unsafe { hints([title, description, caption, phrases], |t, p| s.s.set_hints(t, p, score)) };
+    }
+}
+
+/// As `tinyasr_session_set_hints`, for a recording.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn tinyasr_file_set_hints(f: *mut CFile, title: *const c_char, description: *const c_char, caption: *const c_char, phrases: *const c_char, score: f32) {
+    // SAFETY: as above.
+    if let Some(f) = unsafe { f.as_mut() } {
+        unsafe { hints([title, description, caption, phrases], |t, p| f.f.set_hints(t, p, score)) };
+    }
+}
+
 /// The id of a session's stream in `CHUNK` requests.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn tinyasr_session_stream_id(s: *const CSession) -> u32 {
@@ -203,6 +229,21 @@ pub mod debug {
         };
         c.out = out;
         te
+    }
+    /// The streaming pass alone, as text (what live captions show before a sentence is decoded again).
+    #[unsafe(no_mangle)]
+    pub unsafe extern "C" fn dbg_stream_task(m: *const crate::Models, lang: usize, pcm: *const f32, n: usize) -> *mut Task {
+        // SAFETY: m came from tinyasr_load and outlives the task; pcm holds n samples.
+        let (m, x): (&'static crate::Models, _) = unsafe { (&*m, crate::ffi::samples(pcm, n).to_vec()) };
+        task(m, async move {
+            let mut s = m.asr.stream(lang);
+            let mut t = Vec::new();
+            for f in x.chunks(640) {
+                t.extend(s.accept(f).await);
+            }
+            t.extend(s.finish().await);
+            Some(t.iter().filter_map(|t| m.asr.pieces.get(t.id as usize)).map(|p| p.replace('\u{2581}', " ")).collect())
+        })
     }
     #[unsafe(no_mangle)]
     pub unsafe extern "C" fn dbg_cpu_out(c: *const Cpu) -> *const f32 {

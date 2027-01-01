@@ -20,7 +20,7 @@ test('resampling to 16 kHz removes what would alias', () => {
   assert.ok(Math.max(...y.subarray(200, 15800).map(Math.abs)) < 0.05);
 });
 test('audio input: int16, wrong input', () => {
-  assert.deepEqual([...I.toPcm(Int16Array.of(0, 16384, -32768))], [0, 0.5, -1]); assert.throws(() => I.toPcm('x'), { code: 'INVALID_ARGUMENT' });
+  assert.deepEqual([...I.toPcm(Int16Array.of(0, 16384, -32768))], [0, 0.5, -1]); assert.deepEqual([...I.toPcm(Float32Array.of(0.5, NaN, Infinity, -1))], [0.5, 0, 0, -1]); assert.throws(() => I.toPcm('x'), { code: 'INVALID_ARGUMENT' });
 });
 test('model list', () => { const all = Object.values(I.MODELS); assert.equal(all.length, 38); for (const m of all) { assert.match(m.sha256, /^[0-9a-f]{64}$/); assert.ok(m.size > 2e7 && m.languages.length); } });
 test('model files: garbage is refused, not read', () => {

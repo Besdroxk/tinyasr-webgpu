@@ -1,13 +1,14 @@
 /** The WebGPU backend: the encoder in WGSL (src/webgpu), everything else in the WebAssembly core (native/). */
-import { Mod } from '../core/module.js';
-import { CHUNK, FULL, runTask, type CoreExports, type Encode } from '../core/tasks.js';
+import { CHUNK, FULL, runTask, type Encode } from '../core/tasks.js';
 import { TinyAsrError, message } from '../errors.js';
 import { adapterOptions, isSoftware } from '../webgpu/adapter.js';
 import { Encoder } from '../webgpu/encoder.js';
 import { Gpu } from '../webgpu/runtime.js';
 import { parseTzf, withoutEncoder } from '../webgpu/tzf.js';
-import { threaded, usableThreads, useThreads } from './threads.js';
-import type { Backend, BackendContext, BackendFactory, BackendFile, BackendFiles, BackendSession, RecognizerOptions } from './backend.js';
+import type { Backend, BackendContext, BackendFactory, BackendFiles } from './backend.js';
+import { startCore } from './core.js';
+import { recognizers } from './recognizers.js';
+import { useThreads } from './threads.js';
 
 const unavailable = (why: string, cause?: unknown) => new TinyAsrError('WEBGPU_UNAVAILABLE', why, { cause });
 
@@ -52,22 +53,6 @@ export const webgpuBackend: BackendFactory = {
   },
 };
 
-/** The CPU part, with threads where the page allows them. */
-async function startCore(ctx: BackendContext): Promise<{ m: Mod<CoreExports>; threads: number; stop(): void }> {
-  const threads = usableThreads(ctx.threads);
-  if (threads > 1) {
-    const bytes = await ctx.runtime('tinyasr-core-mt.wasm');
-    try {
-      return { ...(await threaded<CoreExports>(bytes, threads)), threads };
-    } catch {
-      // helper threads may be forbidden (a Content Security Policy without blob: workers): one thread does it too,
-      // and `info.threads` says so
-    }
-  }
-  const { instance } = await WebAssembly.instantiate(await ctx.runtime('tinyasr-core.wasm'), { env: { now: () => performance.now() / 1000 } });
-  return { m: new Mod(instance.exports as CoreExports), threads: 1, stop() {} };
-}
-
 async function load(ctx: BackendContext, files: BackendFiles, device: GPUDevice, gi: GPUAdapterInfo, check: () => void): Promise<Backend> {
   const starting = startCore(ctx);
   const gpu = new Gpu(device);
@@ -82,7 +67,7 @@ async function load(ctx: BackendContext, files: BackendFiles, device: GPUDevice,
   }
   const [cpu, warm] = await Promise.allSettled([starting, guarded(() => encoder.warmUp())]);
   if (cpu.status === 'rejected') throw cpu.reason;
-  const { m, threads, stop } = cpu.value, { x } = m;
+  const { m, threads, stop } = cpu.value;
   if (warm.status === 'rejected') {
     stop();
     throw warm.reason;
@@ -109,7 +94,6 @@ async function load(ctx: BackendContext, files: BackendFiles, device: GPUDevice,
     }
   }
   const encode: Encode = (kind, id, feats, t, lang) => guarded(() => (kind === FULL ? encoder.full(feats, t, lang) : kind === CHUNK ? encoder.chunk(id, feats, t, lang) : encoder.window(feats, t, lang)));
-  const run = (task: number) => runTask(m, task, encoder.dim, encode);
 
   return {
     info: {
@@ -118,27 +102,7 @@ async function load(ctx: BackendContext, files: BackendFiles, device: GPUDevice,
       languages: m.languages(models), architecture: encoder.kind, threads,
       gpu: { vendor: gi.vendor ?? '', architecture: gi.architecture ?? '', description: gi.description ?? '' },
     },
-    session(o): BackendSession {
-      const s = m.recognizer(o.language, (l, e, n) => x.tinyasr_session_new(models, l, o.adaptive ? x.tinyasr_clock() : 0, o.beam, +o.lowPower, e, n));
-      m.bias(s, x.tinyasr_session_set_context, o.context);
-      const stream = x.tinyasr_session_stream_id(s);
-      return {
-        push: async (pcm) => (await run(m.with([pcm], (p) => x.tinyasr_session_push_task(s, p!, pcm.length)))) ?? '[]',
-        finish: async () => (await run(x.tinyasr_session_finish_task(s))) ?? '[]',
-        free() { x.tinyasr_session_free(s); encoder.freeStream(stream); },
-      };
-    },
-    file(o: RecognizerOptions): BackendFile {
-      const f = m.recognizer(o.language, (l, e, n) => x.tinyasr_file_new(models, l, o.beam, e, n));
-      m.bias(f, x.tinyasr_file_set_context, o.context);
-      return {
-        push: (pcm) => m.with([pcm], (p) => x.tinyasr_file_push(f, p!, pcm.length)),
-        finish: () => x.tinyasr_file_finish(f),
-        next: () => run(x.tinyasr_file_next_task(f)),
-        position: () => x.tinyasr_file_position(f),
-        free: () => x.tinyasr_file_free(f),
-      };
-    },
+    ...recognizers(m, models, (task) => runTask(m, task, encoder.dim, encode), (id) => encoder.freeStream(id)),
     detect: (file, pcm, candidates) => m.detect(file, files.vad, pcm, candidates),
     memory: () => ({ wasm: m.bytes, gpu: gpu.bytes, gpuPeak: gpu.peakBytes }),
     dispose: async () => { stop(); await encoder.destroy(); },

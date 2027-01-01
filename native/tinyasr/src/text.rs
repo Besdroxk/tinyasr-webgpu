@@ -1,3 +1,4 @@
+// Changed for tinyasr-webgpu by scripts/patch-core.py: an asynchronous encoder outside this library, faster decoding.
 //! Words out of tokens, and the demo's text touches: sentence ends, capitals, paired quotes.
 
 #[cfg(not(feature = "std"))]
@@ -46,6 +47,12 @@ pub fn words(pieces: &[String], tk: &[Token], t0: f64) -> Vec<W> {
     }
     out.retain(|w| !w.w.is_empty());
     out
+}
+
+/// The words of a decoding as the recognizers keep them: in a language without spaces one per character.
+pub fn region_words(pieces: &[String], tk: &[Token], mode: Units) -> Vec<W> {
+    let ws = words(pieces, tk, 0.0);
+    if mode == Units::Char { units(ws, mode) } else { ws }
 }
 
 /// Timed units inside words, as the model file says for the language ([`Units`]): whole words; one per character
@@ -160,7 +167,7 @@ fn char_units(w: W, out: &mut Vec<W>) {
         let (b0, b1) = (ch[x].0, ch[y - 1].0);
         let end = if y < ch.len() { ch[y].0 } else { w.w.len() };
         let (t, te) = (time(b0), time(b1));
-        out.push(W { w: w.w[b0..end].into(), t, te, tw: te, lp: w.lp, ts: alloc::vec![(0, t)], join: k > 0 || w.join });
+        out.push(W { w: w.w[b0..end].into(), t, te, tw: te, lp: w.lp, ts: alloc::vec![(0, t), (b1 - b0, te)], join: k > 0 || w.join });
     }
 }
 

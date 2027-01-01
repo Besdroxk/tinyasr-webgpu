@@ -14,6 +14,5 @@ for (const f of fs.readdirSync('dist/chunks').filter((f) => f.startsWith('worker
   if (f.endsWith('.map')) fs.rmSync(`dist/chunks/${f}`); else fs.writeFileSync(`dist/chunks/${f}`, fs.readFileSync(`dist/chunks/${f}`, 'utf8').replace(/\/\/# sourceMappingURL=.*\s*$/, ''));
 }
 execFileSync(process.execPath, ['node_modules/typescript/bin/tsc', '-p', '.', '--noEmit', 'false', '--emitDeclarationOnly', '--outDir', 'dist/types'], { stdio: 'inherit' });
-for (const f of ['tinyasr-core.wasm', 'tinyasr-core-mt.wasm']) fs.copyFileSync(`wasm/${f}`, `dist/wasm/${f}`);
-for (const f of fs.readdirSync('native/upstream-wasm')) fs.copyFileSync(`native/upstream-wasm/${f}`, `dist/wasm/${f}`);
+for (const f of fs.readdirSync('wasm')) fs.copyFileSync(`wasm/${f}`, `dist/wasm/${f}`);
 for (const f of fs.readdirSync('dist', { recursive: true })) { const s = fs.statSync('dist/' + f); if (s.isFile() && !/types/.test(f)) console.log(String(s.size).padStart(9), f); }

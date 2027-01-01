@@ -15,11 +15,11 @@ export interface TinyAsrExports extends WebAssembly.Exports {
   tinyasr_lang(m: number, i: number): number;
   tinyasr_chunk_ms(m: number): number;
   tinyasr_session_new(m: number, lang: number, clock: number, beam: number, lowCpu: number, err: number, errLen: number): number;
-  tinyasr_session_set_context(s: number, title: number, description: number, caption: number, score: number): void;
+  tinyasr_session_set_hints(s: number, title: number, description: number, caption: number, phrases: number, score: number): void;
   tinyasr_session_lang(s: number): number;
   tinyasr_session_free(s: number): void;
   tinyasr_file_new(m: number, lang: number, beam: number, err: number, errLen: number): number;
-  tinyasr_file_set_context(f: number, title: number, description: number, caption: number, score: number): void;
+  tinyasr_file_set_hints(f: number, title: number, description: number, caption: number, phrases: number, score: number): void;
   tinyasr_file_push(f: number, pcm: number, n: number): void;
   tinyasr_file_finish(f: number): void;
   tinyasr_file_lang(f: number): number;
@@ -105,9 +105,9 @@ export class Mod<E extends TinyAsrExports = TinyAsrExports> {
     }
   }
 
-  /** Context biasing through `set` (tinyasr_session_set_context or tinyasr_file_set_context). */
-  bias(target: number, set: TinyAsrExports['tinyasr_session_set_context'], c?: ContextBias): void {
-    if (c) this.with([c.title ?? '', c.description ?? '', c.caption ?? ''], (t, d, p) => set(target, t!, d!, p!, c.score ?? 0));
+  /** Context biasing through `set` (tinyasr_session_set_hints or tinyasr_file_set_hints). */
+  bias(target: number, set: TinyAsrExports['tinyasr_session_set_hints'], c?: ContextBias): void {
+    if (c) this.with([c.title ?? '', c.description ?? '', c.caption ?? '', (c.phrases ?? []).map((p) => p.replace(/\s+/g, ' ')).join('\n')], (t, d, p, n) => set(target, t!, d!, p!, n!, c.score ?? 0));
   }
 
   private lid = 0;

@@ -125,10 +125,20 @@ export class TinyAsr {
   private language(o: DecodingOptions): string | undefined {
     const { languages } = this.info;
     if (o.language === 'auto') return languages.length === 1 ? languages[0] : undefined;
-    if (o.language !== undefined) return o.language; // the recognizer knows the variants, and says what it has
+    if (o.language !== undefined) return fromLocale(o.language, languages);
     if (languages.length === 1) return languages[0];
     throw new TinyAsrError('LANGUAGE', `this model has several languages (${languages.join(', ')}): give one as language, or 'auto'`);
   }
+}
+
+/** A locale (`en-US`) as the model's code for its language. Other codes as they are: the recognizer knows the variants, and says what it has. */
+function fromLocale(code: string, languages: readonly string[]): string {
+  const key = (s: string) => s.trim().toLowerCase().replaceAll('_', '-');
+  for (let c = key(code); c; c = c.slice(0, Math.max(0, c.lastIndexOf('-')))) {
+    const found = languages.find((l) => key(l) === c);
+    if (found !== undefined) return c === key(code) ? code : found;
+  }
+  return code;
 }
 
 function beam(o: DecodingOptions): number {

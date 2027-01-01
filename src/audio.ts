@@ -27,13 +27,17 @@ export function resample(x: Float32Array, from: number): Float32Array<ArrayBuffe
 }
 
 export function toPcm(a: AudioInput): Float32Array<ArrayBuffer> {
-  if (a instanceof Float32Array) return new Float32Array(a);
+  if (a instanceof Float32Array) {
+    const x = new Float32Array(a);
+    for (let i = 0; i < x.length; i++) if (!Number.isFinite(x[i])) x[i] = 0; // one NaN would spoil all that follows it
+    return x;
+  }
   if (a instanceof Int16Array) return Float32Array.from(a, (v) => v / 32768);
   if (typeof a === 'object' && a !== null) {
     if ('numberOfChannels' in a) {
       const m = new Float32Array(a.length), n = a.numberOfChannels;
       for (let c = 0; c < n; c++) { const d = a.getChannelData(c); for (let i = 0; i < m.length; i++) m[i]! += d[i]! / n; }
-      return resample(m, a.sampleRate);
+      return resample(toPcm(m), a.sampleRate);
     }
     if (a.data instanceof Float32Array || a.data instanceof Int16Array) return resample(toPcm(a.data), a.sampleRate);
   }

@@ -1240,6 +1240,17 @@ impl Lstm {
     }
 }
 
+/// The decoder context before the first token: a zero row, as training pads it.
+const NO_TOKEN: u32 = u32::MAX;
+
+fn start_context(n: usize) -> Vec<u32> {
+    let mut ctx = vec![NO_TOKEN; n];
+    if let Some(last) = ctx.last_mut() {
+        *last = 0;
+    }
+    ctx
+}
+
 /// The decoder's token embeddings (vocabulary x d): f32, or int8 rows with one scale each (as in the file).
 enum Emb {
     F32(Vec<f32>, usize),
@@ -1259,6 +1270,10 @@ impl Emb {
 
     /// Writes the embedding of token `id` into `out[..d]`.
     fn row_into(&self, id: u32, out: &mut [f32]) {
+        if id == NO_TOKEN {
+            let (Emb::F32(_, d) | Emb::I8 { d, .. }) = self;
+            return out[..*d].fill(0.0);
+        }
         let id = id as usize;
         match self {
             Emb::F32(v, d) => out[..*d].copy_from_slice(&v[id * d..(id + 1) * d]),
@@ -1300,6 +1315,9 @@ impl IhCache {
         self.rows.push(row.to_vec());
     }
 }
+
+/// Fewer tokens than one in this many encoder frames (40 ms) is little text for speech.
+const SPARSE: usize = 10;
 
 /// Most zero-duration tokens on one frame in TDT greedy before it is forced on (the server scorer's max_sym).
 const TDT_MAX_SYM: usize = 5;
@@ -2174,6 +2192,12 @@ impl Model {
         crate::context::ContextGraph::from_sources(&self.pieces, ids, sources, score)
     }
 
+    /// Build a per-language context biasing graph from raw text and explicit phrases.
+    pub fn build_hints(&self, lang: usize, sources: &[(&str, f32)], phrases: &[&str], score: f32) -> Option<crate::context::ContextGraph> {
+        let (_, ids) = self.joiner.out.get(lang)?;
+        crate::context::ContextGraph::from_hints(&self.pieces, ids, sources, phrases, score)
+    }
+
     /// Build a per-language context biasing graph from explicit hotword phrases.
     pub fn build_context_phrases(&self, lang: usize, phrases: &[&str], score: f32) -> Option<crate::context::ContextGraph> {
         let (_, ids) = self.joiner.out.get(lang)?;
@@ -2473,10 +2497,20 @@ impl Model {
 
     /// The decoding of an encoder output (`te` frames): beam search, or greedy for `beam` 1.
     pub fn search(&self, enc: &[f32], te: usize, lang: usize, beam: usize, serial_dec: bool, ctx: Option<&crate::context::ContextGraph>) -> Vec<Token> {
+        let beam = if ctx.is_some() { beam.max(2) } else { beam };
+        let greedy = || self.greedy(enc, te, lang, &mut Decoding::new(self, lang), 0);
+        // a beam that lost most of the text: greedy's stays. Looked at only where the beam wrote little for the time.
+        let checked = |best: Vec<Token>| {
+            if best.len() * SPARSE >= te {
+                return best;
+            }
+            let g = greedy();
+            if best.len() * 2 < g.len() { g } else { best }
+        };
         let search = || {
             if beam > 1 {
                 if let Some(dur) = &self.dur {
-                    return self.beam_tdt(dur, enc, te, lang, beam, ctx);
+                    return checked(self.beam_tdt(dur, enc, te, lang, beam, ctx));
                 }
                 let mut hyps = self.start_beam(lang);
                 self.beam_rnnt(enc, te, lang, &mut hyps, 0, beam, ctx);
@@ -2485,10 +2519,9 @@ impl Model {
                         h.logp += cg.finalize(h.ctx);
                     }
                 }
-                return Model::best(&hyps);
+                return checked(Model::best(&hyps));
             }
-            let mut dec = Decoding::new(self, lang);
-            self.greedy(enc, te, lang, &mut dec, 0)
+            greedy()
         };
         if serial_dec { crate::par::serial(search) } else { search() }
     }
@@ -2520,7 +2553,7 @@ impl Model {
             let mut last = vec![0.0; HEAD_K * d];
             last[(HEAD_K - n) * d..].copy_from_slice(&enc[(te - n) * d..te * d]);
             let ids: Vec<u32> = toks.iter().map(|t| t.id).filter(|&i| i != 12).collect();
-            let mut ctx = vec![0u32; self.context];
+            let mut ctx = start_context(self.context);
             ctx.extend(&ids);
             let mut y = self.decoder_y(&ctx);
             if let Some(l) = &self.lstm {  // hybrid decoder: + the LSTM output after [blank] + the text (eou_head.py)
@@ -2582,7 +2615,7 @@ pub struct Decoding {
 
 impl Decoding {
     fn new(m: &Model, lang: usize) -> Decoding {
-        let ctx = vec![0; m.context];
+        let ctx = start_context(m.context);
         {
             let t = m.seen.lock();
             if let Some(at) = t.root(lang) {
@@ -2732,7 +2765,7 @@ impl<'m> Stream<'m> {
         if m.zap.is_some() || m.ext.is_some_and(|e| e.2) {
             // Sliding causal chunked window for Zapformer live streaming (memory-bounded to ~left_context + chunk)
             let step = 2 * m.chunk;
-            let max_f = 2 * (m.left + m.chunk) + 16;
+            let max_f = 2 * (m.left + m.chunk) + 13; // whole chunks + the 13 frames the front end looks ahead
             if self.zap_feats.is_empty() {
                 self.zap_feats.extend_from_slice(&feats[..win * BINS]);
             } else {
@@ -2749,17 +2782,15 @@ impl<'m> Stream<'m> {
                 (None, e) => (crate::ext::encode(crate::ext::WINDOW, self.id, &self.zap_feats, nf, self.lang).await, e.map_or(0, |e| e.1)),
             };
             let out_step = (m.chunk / 2).max(1);
-            let take = out_step.min(te);
-            if take == 0 {
+            let Some((start, end)) = zap_chunk_slice(te, out_step) else {
                 return Vec::new();
-            }
-            let off = (te - take) * enc_dim;
-            let slice = &enc[off..te * enc_dim];
+            };
+            let slice = &enc[start * enc_dim..end * enc_dim];
             if self.keep_enc {
                 self.enc.extend_from_slice(slice);
             }
             let frame0 = (self.chunks * out_step) as u32;
-            return m.greedy(slice, take, self.lang, &mut self.dec, frame0);
+            return m.greedy(slice, end - start, self.lang, &mut self.dec, frame0);
         }
         if m.ext.is_some() {
             // the encoder keeps this stream's state (attention, convolution and front-end caches) on its side
@@ -2814,6 +2845,17 @@ fn vad_thresholds(text: &BTreeMap<String, String>) -> R<(f32, f32)> {
     Ok((vad_on, vad_off))
 }
 
+/// Output frame range `(start, end)` for a Zapformer live chunk, omitting the 2 trailing frames that belong
+/// to the next, unfinished chunk.
+fn zap_chunk_slice(te: usize, out_step: usize) -> Option<(usize, usize)> {
+    let take = out_step.min(te);
+    if take == 0 {
+        return None;
+    }
+    let end = te.saturating_sub(2).max(take);
+    Some((end - take, end))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -2864,5 +2906,14 @@ mod tests {
         bad.extend_from_slice(&0u32.to_le_bytes()); // tensors
         bad.extend_from_slice(&0u32.to_le_bytes()); // pieces
         assert!(Model::from_bytes(&bad).is_err());
+    }
+
+    #[test]
+    fn zap_chunk_slice_omits_two_unfinished_trailing_frames() {
+        assert_eq!(zap_chunk_slice(0, 8), None);
+        assert_eq!(zap_chunk_slice(1, 8), Some((0, 1)));
+        assert_eq!(zap_chunk_slice(2, 8), Some((0, 2)));
+        assert_eq!(zap_chunk_slice(10, 8), Some((0, 8)));
+        assert_eq!(zap_chunk_slice(18, 8), Some((8, 16)));
     }
 }

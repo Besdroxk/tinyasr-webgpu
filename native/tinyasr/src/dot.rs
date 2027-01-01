@@ -106,6 +106,7 @@ fn sums<const R: usize>(panel: &[i8], x: &[i32], k: usize, half: usize, s: &[f32
 /// # Safety
 /// As for `kernels::wasm::tile` with one row pair: `a` holds 2 x k values, `sa` k / g x 4 scales, `w` and `sw` a panel;
 /// g is a multiple of 16.
+#[cfg(not(target_feature = "relaxed-simd"))] // the relaxed kernel has its own dot product
 pub unsafe fn tile<const INT4: bool>(a: *const i8, sa: *const f32, w: *const u8, sw: *const f32, k: usize, g: usize, t: &mut [[f32; 4]; 4]) {
     let ng = k / g;
     // SAFETY: the caller's contract; a scale of 0 means a row (group) of zeros.
@@ -118,6 +119,7 @@ pub unsafe fn tile<const INT4: bool>(a: *const i8, sa: *const f32, w: *const u8,
     }
 }
 
+#[cfg(not(target_feature = "relaxed-simd"))] // the relaxed kernel has its own dot product
 #[inline(always)]
 unsafe fn rows<const R: usize, const INT4: bool>(a: *const i8, sa: *const f32, w: *const u8, sw: *const f32, ng: usize, g: usize, t: &mut [[f32; 4]; 4]) {
     let high = i8x16_splat(0xf0u8 as i8);

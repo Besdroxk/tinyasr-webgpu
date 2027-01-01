@@ -72,3 +72,14 @@ export function dequantized(I, file) {
   raw(m.pieces);
   const out = new Uint8Array(at); let o = 0; for (const b of parts) { out.set(b, o); o += b.length; } return out;
 }
+/** Word error rate in percent (characters for text without spaces). */
+export function wer(refs, texts, chars = false) {
+  const words = (s) => { s = s.normalize('NFC').toLowerCase().replace(/[’ʼ`]/g, "'").replace(/[^\p{L}\p{M}\p{N}']+/gu, ' ').trim(); return chars ? [...s.replaceAll(' ', '')] : s.split(' ').filter(Boolean); };
+  let errors = 0, n = 0;
+  refs.forEach((ref, i) => {
+    const a = words(ref), b = words(texts[i]); let p = Array.from({ length: b.length + 1 }, (_, j) => j);
+    a.forEach((w, k) => { const q = [k + 1]; b.forEach((v, j) => q.push(Math.min(p[j + 1] + 1, q[j] + 1, p[j] + (w !== v)))); p = q; });
+    errors += p[b.length]; n += a.length;
+  });
+  return (100 * errors) / n;
+}

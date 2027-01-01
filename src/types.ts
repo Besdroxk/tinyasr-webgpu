@@ -51,7 +51,7 @@ export interface CreateOptions {
   /** A published language pack (see `MODELS`), or the URL / bytes of a `.tzf` or `.tzf.gz` file. */
   model: ModelName | AssetSource;
   /**
-   * `'webgpu'` (default): fails if WebGPU can't be used. `'wasm'`: the original CPU implementation.
+   * `'webgpu'` (default): fails if WebGPU can't be used. `'wasm'`: everything on the CPU.
    * `'auto'`: WebGPU, else WASM; `info.backend` says which, `info.fallbackReason` why.
    */
   backend?: BackendName | 'auto';
@@ -78,18 +78,20 @@ export interface CreateOptions {
   signal?: AbortSignal;
 }
 
-/** Raw text whose rare words recognition should favour (names, terms). */
+/** What recognition should favour: phrases, and raw text whose rare words (names, terms) are picked out. */
 export interface ContextBias {
+  /** Words or phrases exactly as they should be written (names, products, terms). At most 1024. */
+  phrases?: readonly string[];
   /** Strongest: a title, contact or channel name. */
   title?: string;
   caption?: string;
   description?: string;
-  /** Strength; default 1.5. */
+  /** Strength; default 1.3. */
   score?: number;
 }
 
 export interface DecodingOptions {
-  /** One of `info.languages`, or `'auto'` (tinylid picks among them). May be left out if the model has one language. */
+  /** One of `info.languages`, a locale of one (`'en-US'`), or `'auto'` (tinylid picks among them). May be left out if the model has one language. */
   language?: string;
   /** Beam width of the full-context pass; 1: greedy (fastest). Default 4. */
   beam?: number;

@@ -1,6 +1,6 @@
 // The WebGPU encoder against the original CPU encoder (same features):
 // node test/encoder.test.mjs [model] [lang] [fleurs] [--float]   --float: the CPU with float instead of int8 activations
-import { internals, device, model, fleurs, wasm, join, dequantized } from './lib.mjs';
+import { internals, device, model, fleurs, wasm, join, dequantized, wer } from './lib.mjs';
 const [name = 'en-ru-uk', lang = 'uk', set = 'uk_ua'] = process.argv.slice(2).filter((a) => a !== '--float'), float = process.argv.includes('--float');
 const I = await internals(), dev = await device();
 const x = await wasm(float ? '.cache/core-debug-relaxed.wasm' : '.cache/core-debug.wasm'), m = new I.Mod(x), vad = model('silero_vad.onnx');
@@ -36,7 +36,11 @@ for (let o = 0; o <= live.length; o += 5120) {
   if (last) break;
 }
 console.log('live:', text.join(' '));
+// the newest words of live captions: the streaming pass alone, on the GPU's chunks or windows
+const langId = [...Array(x.tinyasr_lang_count(ext)).keys()].find((i) => m.str(x.tinyasr_lang(ext, i)) === lang), us = fleurs(set, 4), first = [];
+for (const u of us) first.push(await I.runTask(m, m.with([u.pcm], (p) => x.dbg_stream_task(ext, langId, p, u.pcm.length)), enc.dim, encode));
+const e1 = wer(us.map((u) => u.text), first); console.log('first pass:', first[0], `\n  WER ${e1.toFixed(1)} %`);
 // The mean finds mistakes in the arithmetic; single blocks (mostly at pauses) amplify any rounding, in both implementations.
-let ok = true;
+let ok = e1 < 35;
 st.forEach((s, k) => { if (s.n) { console.log(`${KIND[k]}: ${s.n} runs, relative difference mean ${(s.sum / s.n).toExponential(2)} worst ${s.worst.toExponential(2)}; per run GPU ${(s.gpu / s.n).toFixed(1)} ms, CPU (1 thread) ${(s.cpu / s.n).toFixed(1)} ms`); ok &&= s.sum / s.n < (float ? 1e-3 : 0.1) && s.worst < (float ? 2e-2 : 0.5); } });
 console.log('GPU peak', (gpu.peakBytes / 2 ** 20).toFixed(0), 'MiB', ok ? 'PASS' : 'FAIL'); process.exit(ok && !process.exitCode ? 0 : 1);

@@ -17,7 +17,7 @@ use crate::model::Token;
 
 #[cfg(not(feature = "std"))]
 use crate::compat::F64Ext;
-use crate::text::{W, balance_quotes, cap, end_mark, is_end, norm, show_quotes, spans, trim_trail, units, words};
+use crate::text::{W, balance_quotes, cap, end_mark, is_end, norm, show_quotes, spans, trim_trail, region_words, units};
 use crate::vad::{CHUNK, VadState};
 use crate::{Event, Models, Options, Word};
 
@@ -42,6 +42,8 @@ const HEARD: usize = 10;
 const SURE: f64 = 1.5;
 /// Re-decoded length that forces a cut at the longest pause.
 pub(crate) const CAP: i64 = 20 * SR;
+/// How far before a cut a re-decode may time the first word after it (s).
+const BEFORE_CUT: f64 = 0.25;
 /// Silence after the audio of a full pass (the model writes the last word only once it has heard some).
 pub(crate) const TAIL: usize = 12800;
 
@@ -154,6 +156,11 @@ impl<'m> Session<'m> {
         self.ctx_graph = self.m.asr.build_context(self.lang, sources, score);
     }
 
+    /// Bias toward the rare words of raw text and toward explicit phrases; nothing in both clears it.
+    pub fn set_hints(&mut self, sources: &[(&str, f32)], phrases: &[&str], score: f32) {
+        self.ctx_graph = self.m.asr.build_hints(self.lang, sources, phrases, score);
+    }
+
     /// Bias full-context re-decodes toward explicit hotword phrases. Pass empty `phrases` to clear.
     pub fn set_context_phrases(&mut self, phrases: &[&str], score: f32) {
         if phrases.is_empty() {
@@ -210,9 +217,6 @@ impl<'m> Session<'m> {
             self.frame(&rest).await;
         }
         self.finished = true;
-        if !self.skip_stream {
-            self.stream.finish().await;
-        }
         self.redecode(true).await;
         self.close_last().await;
         self.commit(true);
@@ -251,7 +255,7 @@ impl<'m> Session<'m> {
     }
 
     fn stream_words(&self) -> Vec<W> {
-        words(&self.m.asr.pieces, &self.stoks, 0.0)
+        region_words(&self.m.asr.pieces, &self.stoks, self.m.asr.langs[self.lang].units)
     }
 
     /// Frames [a, b) of the kept buffer, with their voiced flags. Clamped: at a sentence end the current frame's
@@ -371,7 +375,9 @@ impl<'m> Session<'m> {
         // the search on all threads (upstream: on this one): with the encoder on the GPU it is most of the time; one in low_cpu mode;
         // in low_cpu mode, mid-sentence live refreshes use greedy (beam 1), while sentence-end / finish use opt.beam
         let beam = if self.opt.low_cpu && !final_pass { 1 } else { self.opt.beam };
-        let tk = self.m.asr.full(&x, self.lang, beam, self.opt.low_cpu, self.ctx_graph.as_ref()).await;
+        // (those refreshes stay greedy, so without context)
+        let ctx = if self.opt.low_cpu && !final_pass { None } else { self.ctx_graph.as_ref() };
+        let tk = self.m.asr.full(&x, self.lang, beam, self.opt.low_cpu, ctx).await;
         let secs = match (t0, self.now()) {
             (Some(a), Some(b)) => b - a,
             _ => x.len() as f64 / SR as f64 * self.opt.decode_rtf as f64,
@@ -387,11 +393,12 @@ impl<'m> Session<'m> {
         self.gap = mult * secs * SR as f64;
         // output frames are 40 ms = one input frame: back to the original timeline
         let tk: Vec<Token> = tk.iter().map(|t| Token { frame: map[(t.frame as usize).min(map.len() - 1)] as u32, ..*t }).collect();
-        let all = words(&self.m.asr.pieces, &tk, 0.0);
+        let all = region_words(&self.m.asr.pieces, &tk, self.m.asr.langs[self.lang].units);
         let prev = core::mem::take(&mut self.open);
         // the left context's own words are dropped
         let o0 = self.open0 as f64 / SR as f64 - 0.02;
-        let mut open: Vec<W> = all.into_iter().filter(|w| w.t >= o0).collect();
+        let frozen = |w: &W| self.last_frozen.iter().any(|(_, f)| *f == norm(&w.w));
+        let mut open: Vec<W> = all.into_iter().filter(|w| w.t >= o0 || (w.t >= o0 - BEFORE_CUT && !frozen(w))).collect();
         // a re-decode never takes away words that two in a row wrote: if it wrote fewer words than the last one, those
         // before its first word stay. A word only one of them wrote goes: over the first moments of a sound the model
         // often guesses words nobody said, and the next re-decode, hearing more, writes others. One that writes nothing at
@@ -458,19 +465,23 @@ impl<'m> Session<'m> {
         // audio shows to go on; the open text is on screen either way)
         if let Some(j) = (0..ws.len().saturating_sub(1)).rev().find(|&j| is_end(&ws[j].w, &self.m.asr.langs[self.lang])) {
             let heard = (self.full_at as f64 / SR as f64 - ws[j].te) >= SURE;
-            if !heard || !self.prev_ends.iter().any(|(te, w)| (te - ws[j].te).abs() < 0.12 && *w == norm(&ws[j].w)) {
-                return;
+            let confirmed = heard && self.prev_ends.iter().any(|(te, w)| (te - ws[j].te).abs() < 0.12 && *w == norm(&ws[j].w));
+            if confirmed || self.dec_len > CAP {
+                let cut = at(j);
+                self.freeze(j + 1, cut, SR);
             }
-            let cut = at(j);
-            self.freeze(j + 1, cut, SR);
             return;
         }
         // no dot: when the re-decoded audio passes CAP, cut at the longest pause between words
         if self.dec_len > CAP && ws.len() > 1 {
-            if let Some(j) = longest_pause(ws) {
-                let cut = at(j);
-                self.freeze(j + 1, cut, CTX);
-            }
+            let j = longest_pause(ws).unwrap_or(ws.len() - 2);
+            let cut = at(j);
+            self.freeze(j + 1, cut, CTX);
+        } else if self.dec_len > CAP && ws.is_empty() {
+            // speech to the VAD, but the model writes nothing: done with this audio, as at the end of a sentence
+            self.open0 = self.pos - FR;
+            self.ctx_len = 0;
+            self.trim();
         }
     }
 
@@ -608,6 +619,11 @@ impl<'m> Session<'m> {
         }
         self.quiet = if voiced { 0 } else { self.quiet + 1 };
         self.vf.push(voiced);
+        let idle = if self.opt.low_cpu { 10 * SR } else { 30 * SR };
+        if !self.spoke && self.open.is_empty() && self.pos - self.open0 >= idle + CTX {
+            self.open0 = self.pos - idle;
+            self.trim();
+        }
         if voiced {
             self.full_dirty = true;
         }
@@ -620,7 +636,7 @@ impl<'m> Session<'m> {
         let onset = voiced && self.vf.iter().rev().take(ONSET).any(|v| !v);
         if self.full_dirty
             && !onset
-            && (self.pos - self.full_at) as f64 >= self.gap
+            && ((self.pos - self.full_at) as f64 >= self.gap || (self.pos - self.open0 >= CAP && self.pos - self.full_at >= CAP / 4))
             && (self.quiet >= PAUSE || self.pos - self.full_at >= refresh)
         {
             self.redecode(false).await;

@@ -33,7 +33,7 @@ pub(crate) unsafe fn samples<'a>(p: *const f32, n: usize) -> &'a [f32] {
 
 /// A string (null or not UTF-8: empty).
 /// # Safety: p is null or a NUL-terminated string.
-unsafe fn text<'a>(p: *const c_char) -> &'a str {
+pub(crate) unsafe fn text<'a>(p: *const c_char) -> &'a str {
     if p.is_null() {
         return "";
     }

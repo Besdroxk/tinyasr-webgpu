@@ -16,7 +16,7 @@ use alloc::vec::Vec;
 use crate::model::Token;
 
 use crate::session::{CAP, FR, PAD, SR, close, compress, longest_pause, open_end};
-use crate::text::{W, balance_quotes, cap, end_mark, heard_until, is_end, show_quotes, spans, trim_trail, units, words};
+use crate::text::{W, balance_quotes, cap, end_mark, heard_until, is_end, show_quotes, spans, trim_trail, region_words, units};
 use crate::vad::{CHUNK, VadState};
 use crate::{Models, Word};
 
@@ -76,6 +76,11 @@ impl<'m> Transcription<'m> {
             return;
         }
         self.ctx_graph = self.m.asr.build_context(self.lang, sources, score);
+    }
+
+    /// Bias toward the rare words of raw text and toward explicit phrases; nothing in both clears it.
+    pub fn set_hints(&mut self, sources: &[(&str, f32)], phrases: &[&str], score: f32) {
+        self.ctx_graph = self.m.asr.build_hints(self.lang, sources, phrases, score);
     }
 
     /// Bias beam search toward explicit hotword phrases. Pass empty `phrases` to clear biasing.
@@ -346,7 +351,7 @@ impl Transcription<'_> {
             };
             // the left context's own words are dropped
             let o0 = (self.open0 as i64 * FR) as f64 / SR as f64 - 0.02;
-            let mut ws: Vec<W> = words(&self.m.asr.pieces, &tk, 0.0).into_iter().filter(|w| w.t >= o0).collect();
+            let mut ws: Vec<W> = region_words(&self.m.asr.pieces, &tk, self.m.asr.langs[self.lang].units).into_iter().filter(|w| w.t >= o0).collect();
             if let (Some(t), Some(w)) = (heard, ws.last_mut()) {
                 heard_until(w, t);
             }

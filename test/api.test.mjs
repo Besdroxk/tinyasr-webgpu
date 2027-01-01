@@ -10,7 +10,7 @@ async function group(name, opts, tests) {
   const b = await open(opts), t = { ...b, run: (f, a) => b.page.evaluate(f, a) };
   await t.run(`${helpers} (async () => { globalThis.L = await import('/dist/index.js'); globalThis.base = { modelBaseUrl: '/models/' };
     globalThis.fails = async (f) => { try { await f(); } catch (e) { return { name: e.name, code: e.code, message: e.message }; } return null; }; })()`);
-  await t.run((a) => { for (const k in a) globalThis[k] = pcm(a[k]); }, { UK: b64(join(uk.map((s) => s.pcm))), UK1: b64(uk[0].pcm), EN: b64(en[0].pcm), RU: b64(ru[0].pcm) });
+  await t.run((a) => { for (const k in a) globalThis[k] = pcm(a[k]); }, { UK: b64(join(uk.map((s) => s.pcm))), UK1: b64(uk[0].pcm), EN: b64(en[0].pcm), RU: b64(ru[0].pcm), JERRY: b64(fleurs('uk_ua', 14).find((s) => s.text.includes('джеррі')).pcm), LITTORAL: b64(fleurs('en_us', 8).find((s) => s.text.includes('littoral')).pcm) });
   for (const [n, f] of Object.entries(tests)) { const t0 = performance.now(); try { await f(t); console.log(`ok   ${name}: ${n} (${(performance.now() - t0).toFixed(0)} ms)`); } catch (e) { failed++; console.log(`FAIL ${name}: ${n}\n  ${e.message.slice(0, 1500)}`); } }
   await b.close();
 }
@@ -44,6 +44,18 @@ const common = (backend) => ({
   'identifies languages; auto in files and streams': async (t) => {
     const r = await t.run(async () => { const s = A.stream({ language: 'auto' }); let got; s.on('language', (l) => { got = l; }); for (let o = 0; o < RU.length; o += 8000) s.push(RU.subarray(o, o + 8000)); const f = await s.finish(); return { uk: await A.detectLanguage(UK1), en: await A.detectLanguage(EN), none: await A.detectLanguage(new Float32Array(48000)), file: (await A.transcribe(EN, { language: 'auto' })).language, stream: got.language, text: f.text }; });
     assert.equal(r.uk.language, 'uk'); assert.equal(r.en.language, 'en'); assert.equal(r.none, null); assert.equal(r.file, 'en'); assert.equal(r.stream, 'ru'); near(r.text, ru[0].text, 'auto stream');
+  },
+  'phrases and context change what is heard, in files and streams, with beam 1 too': async (t) => {
+    const r = await t.run(async () => {
+      const file = (x, language, o) => A.transcribe(x, { language, ...o }).then((r) => r.text), live = async (x, language, o) => { const s = A.stream({ language, ...o }); await s.push(x); return (await s.finish()).text; };
+      const many = Array.from({ length: 1023 }, (_, i) => `Назва${i} Товар${i}`), jerry = { phrases: [...many, 'Джеррі'] };
+      return { without: await file(JERRY, 'uk'), jerry: [await file(JERRY, 'uk', { context: jerry }), await file(JERRY, 'uk', { beam: 1, context: jerry }), await live(JERRY, 'uk', { context: jerry }), await file(JERRY, 'uk', { context: { title: 'Джеррі' } })], littoral: await file(LITTORAL, 'en', { context: { phrases: ['littoral'] } }), other: [await file(UK1, 'uk'), await file(UK1, 'uk', { context: { phrases: ['Джеррі', 'Каталонія'] } })] };
+    });
+    assert.doesNotMatch(r.without, /Джеррі/); for (const x of r.jerry) assert.match(x, /ураган Джеррі/); assert.match(r.littoral, /largest littoral mangrove/); assert.equal(r.other[1], r.other[0], 'phrases nobody says');
+  },
+  'locales, broken samples': async (t) => {
+    const r = await t.run(async () => { const bad = Float32Array.from(EN); bad[20000] = NaN; bad[40000] = Infinity; const s = A.stream({ language: 'en_GB' }); await s.push(bad); const f = await A.transcribe(bad, { language: 'en-US' }); return { file: f.text, language: f.language, live: (await s.finish()).text, de: await fails(() => A.transcribe(EN, { language: 'de-DE' })) }; });
+    near(r.file, en[0].text, 'file'); near(r.live, en[0].text, 'live'); assert.equal(r.language, 'en'); assert.equal(r.de.code, 'LANGUAGE');
   },
   'silence, noise and nothing give no words': async (t) => {
     const r = await t.run(async () => { const noise = Float32Array.from({ length: 80000 }, (_, i) => 0.003 * Math.sin(i * i * 0.7)); const s = A.stream({ language: 'en' }); await s.push(noise); return [await A.transcribe(new Float32Array(64000), { language: 'en' }), await A.transcribe(new Float32Array(0), { language: 'en' }), await A.transcribe(noise, { language: 'en' }), await s.finish()].map((x) => x.text); });
