@@ -26,92 +26,92 @@
      "description": ""
     },
     "timing": {
-     "download": 282.3950001001358,
-     "load": 152.45999991893768
+     "download": 284.54500000178814,
+     "load": 147.0849999934435
     }
    },
    "load": [
     {
-     "total": 634,
-     "files": 469,
-     "prepare": 155
-    },
-    {
-     "total": 443,
-     "files": 285,
-     "prepare": 152
-    },
-    {
-     "total": 449,
-     "files": 291,
-     "prepare": 152
-    },
-    {
-     "total": 447,
-     "files": 288,
-     "prepare": 152
-    },
-    {
-     "total": 445,
-     "files": 289,
+     "total": 638,
+     "files": 478,
      "prepare": 150
     },
     {
+     "total": 448,
+     "files": 288,
+     "prepare": 154
+    },
+    {
      "total": 442,
-     "files": 287,
-     "prepare": 149
-    },
-    {
-     "total": 443,
-     "files": 287,
-     "prepare": 149
-    },
-    {
-     "total": 431,
-     "files": 279,
+     "files": 290,
      "prepare": 146
     },
     {
+     "total": 448,
+     "files": 291,
+     "prepare": 151
+    },
+    {
      "total": 443,
+     "files": 288,
+     "prepare": 149
+    },
+    {
+     "total": 441,
+     "files": 288,
+     "prepare": 147
+    },
+    {
+     "total": 444,
      "files": 286,
      "prepare": 151
     },
     {
-     "total": 436,
-     "files": 282,
+     "total": 441,
+     "files": 287,
      "prepare": 148
     },
     {
+     "total": 443,
+     "files": 287,
+     "prepare": 150
+    },
+    {
      "total": 440,
-     "files": 282,
-     "prepare": 152
+     "files": 286,
+     "prepare": 148
+    },
+    {
+     "total": 437,
+     "files": 285,
+     "prepare": 147
     }
    ],
    "file60s": {
-    "beam4s": 0.876,
-    "beam1s": 0.561,
-    "rtfBeam4": 0.0146
+    "beam4s": 0.769,
+    "beam1s": 0.481,
+    "rtfBeam4": 0.0128
    },
    "stream": {
-    "rtf": 0.0792,
+    "rtf": 0.0753,
     "per100ms": {
      "p50": 0.4,
-     "p95": 35.1,
-     "max": 137.1
+     "p95": 34.7,
+     "max": 137.8
     }
    },
    "live": {
     "lagMs": {
-     "p50": 14.5,
-     "p95": 82.8,
-     "max": 88.1
+     "p50": 13.6,
+     "p95": 79.9,
+     "max": 89.3
     },
-    "finishMs": 169.7
+    "finishMs": 83
    },
    "memoryMiB": {
-    "wasm": 16.8,
-    "gpu": 149.1,
-    "gpuPeak": 149.1
+    "wasm": 15.4,
+    "gpu": 149,
+    "gpuPeak": 149
    }
   },
   "webgpu, 4 threads": {
@@ -136,92 +136,92 @@
      "description": ""
     },
     "timing": {
-     "download": 285.83000004291534,
-     "load": 142.92499995231628
+     "download": 287.1650000065565,
+     "load": 139.07999999821186
     }
    },
    "load": [
     {
-     "total": 645,
-     "files": 478,
-     "prepare": 156
+     "total": 642,
+     "files": 482,
+     "prepare": 149
     },
     {
-     "total": 443,
-     "files": 286,
-     "prepare": 150
-    },
-    {
-     "total": 457,
-     "files": 305,
-     "prepare": 145
-    },
-    {
-     "total": 449,
-     "files": 298,
-     "prepare": 145
-    },
-    {
-     "total": 437,
-     "files": 289,
-     "prepare": 142
-    },
-    {
-     "total": 437,
-     "files": 286,
-     "prepare": 144
-    },
-    {
-     "total": 436,
-     "files": 287,
-     "prepare": 143
-    },
-    {
-     "total": 435,
+     "total": 432,
      "files": 288,
+     "prepare": 138
+    },
+    {
+     "total": 432,
+     "files": 285,
      "prepare": 141
     },
     {
-     "total": 441,
-     "files": 290,
-     "prepare": 146
+     "total": 434,
+     "files": 289,
+     "prepare": 139
     },
     {
-     "total": 438,
-     "files": 287,
-     "prepare": 145
+     "total": 429,
+     "files": 286,
+     "prepare": 137
+    },
+    {
+     "total": 430,
+     "files": 285,
+     "prepare": 139
+    },
+    {
+     "total": 430,
+     "files": 286,
+     "prepare": 138
+    },
+    {
+     "total": 430,
+     "files": 286,
+     "prepare": 139
     },
     {
      "total": 434,
+     "files": 288,
+     "prepare": 139
+    },
+    {
+     "total": 429,
      "files": 286,
-     "prepare": 143
+     "prepare": 138
+    },
+    {
+     "total": 432,
+     "files": 287,
+     "prepare": 139
     }
    ],
    "file60s": {
-    "beam4s": 0.686,
-    "beam1s": 0.491,
-    "rtfBeam4": 0.0114
+    "beam4s": 0.603,
+    "beam1s": 0.417,
+    "rtfBeam4": 0.0101
    },
    "stream": {
-    "rtf": 0.07,
+    "rtf": 0.0663,
     "per100ms": {
      "p50": 0.4,
-     "p95": 26.2,
-     "max": 106.8
+     "p95": 26.5,
+     "max": 105.7
     }
    },
    "live": {
     "lagMs": {
-     "p50": 13.9,
-     "p95": 65.5,
-     "max": 75
+     "p50": 13.7,
+     "p95": 65.2,
+     "max": 72.6
     },
-    "finishMs": 141.2
+    "finishMs": 62.4
    },
    "memoryMiB": {
     "wasm": 64,
-    "gpu": 149.1,
-    "gpuPeak": 149.1
+    "gpu": 149,
+    "gpuPeak": 149
    }
   },
   "wasm, 1 thread": {
@@ -238,93 +238,93 @@
     "languages": [
      "bn"
     ],
-    "architecture": "original (tinyasr 10), relaxed SIMD",
+    "architecture": "tinyasr 10, relaxed SIMD",
     "threads": 1,
     "timing": {
-     "download": 180.17499995231628,
-     "load": 166.2300000190735
+     "download": 183.32999999821186,
+     "load": 169.5849999934435
     }
    },
    "load": [
     {
-     "total": 565,
-     "files": 384,
+     "total": 590,
+     "files": 402,
+     "prepare": 178
+    },
+    {
+     "total": 359,
+     "files": 180,
      "prepare": 172
     },
     {
-     "total": 355,
-     "files": 180,
-     "prepare": 169
-    },
-    {
      "total": 354,
-     "files": 179,
-     "prepare": 169
-    },
-    {
-     "total": 351,
-     "files": 179,
-     "prepare": 166
-    },
-    {
-     "total": 354,
-     "files": 179,
-     "prepare": 168
-    },
-    {
-     "total": 371,
-     "files": 181,
-     "prepare": 184
-    },
-    {
-     "total": 354,
-     "files": 181,
-     "prepare": 167
-    },
-    {
-     "total": 354,
-     "files": 178,
-     "prepare": 169
-    },
-    {
-     "total": 352,
-     "files": 180,
-     "prepare": 166
-    },
-    {
-     "total": 353,
-     "files": 181,
+     "files": 182,
      "prepare": 165
     },
     {
-     "total": 353,
+     "total": 361,
+     "files": 187,
+     "prepare": 168
+    },
+    {
+     "total": 356,
      "files": 180,
-     "prepare": 166
+     "prepare": 170
+    },
+    {
+     "total": 367,
+     "files": 183,
+     "prepare": 177
+    },
+    {
+     "total": 356,
+     "files": 182,
+     "prepare": 168
+    },
+    {
+     "total": 357,
+     "files": 182,
+     "prepare": 169
+    },
+    {
+     "total": 367,
+     "files": 184,
+     "prepare": 176
+    },
+    {
+     "total": 363,
+     "files": 185,
+     "prepare": 172
+    },
+    {
+     "total": 359,
+     "files": 183,
+     "prepare": 170
     }
    ],
    "file60s": {
-    "beam4s": 9.88,
-    "beam1s": 9.214,
-    "rtfBeam4": 0.1647
+    "beam4s": 8.093,
+    "beam1s": 7.955,
+    "rtfBeam4": 0.1349
    },
    "stream": {
-    "rtf": 1.0794,
+    "rtf": 1.0217,
     "per100ms": {
      "p50": 0.4,
-     "p95": 357.2,
-     "max": 1876.7
+     "p95": 366.8,
+     "max": 1775.8
     }
    },
    "live": {
     "lagMs": {
-     "p50": 802.8,
-     "p95": 1748.8,
-     "max": 2045.7
+     "p50": 694.2,
+     "p95": 1502.8,
+     "max": 1802
     },
-    "finishMs": 1924.5
+    "finishMs": 1011.2
    },
    "memoryMiB": {
-    "wasm": 99.3,
+    "wasm": 89.7,
     "gpu": 0,
     "gpuPeak": 0
    }
@@ -343,90 +343,520 @@
     "languages": [
      "bn"
     ],
-    "architecture": "original (tinyasr 10), relaxed SIMD",
+    "architecture": "tinyasr 10, relaxed SIMD",
     "threads": 4,
     "timing": {
-     "download": 179.72000002861023,
-     "load": 177.10000002384186
+     "download": 179.8349999934435,
+     "load": 159.84500001370907
     }
    },
    "load": [
     {
-     "total": 577,
-     "files": 383,
-     "prepare": 183
+     "total": 576,
+     "files": 391,
+     "prepare": 176
     },
     {
-     "total": 353,
-     "files": 180,
-     "prepare": 167
+     "total": 356,
+     "files": 184,
+     "prepare": 166
     },
     {
-     "total": 353,
+     "total": 368,
+     "files": 198,
+     "prepare": 162
+    },
+    {
+     "total": 350,
+     "files": 181,
+     "prepare": 163
+    },
+    {
+     "total": 346,
      "files": 179,
-     "prepare": 169
+     "prepare": 161
     },
     {
-     "total": 365,
-     "files": 189,
-     "prepare": 171
-    },
-    {
-     "total": 366,
-     "files": 194,
-     "prepare": 167
-    },
-    {
-     "total": 363,
-     "files": 191,
-     "prepare": 167
-    },
-    {
-     "total": 355,
-     "files": 182,
-     "prepare": 168
-    },
-    {
-     "total": 362,
+     "total": 354,
      "files": 188,
-     "prepare": 169
+     "prepare": 160
     },
     {
      "total": 351,
-     "files": 190,
-     "prepare": 156
+     "files": 179,
+     "prepare": 167
     },
     {
-     "total": 349,
-     "files": 178,
-     "prepare": 165
+     "total": 393,
+     "files": 206,
+     "prepare": 182
     },
     {
-     "total": 362,
+     "total": 345,
      "files": 180,
-     "prepare": 177
+     "prepare": 160
+    },
+    {
+     "total": 351,
+     "files": 181,
+     "prepare": 164
+    },
+    {
+     "total": 345,
+     "files": 180,
+     "prepare": 160
     }
    ],
    "file60s": {
-    "beam4s": 3.341,
-    "beam1s": 2.973,
-    "rtfBeam4": 0.0557
+    "beam4s": 2.755,
+    "beam1s": 2.547,
+    "rtfBeam4": 0.0459
    },
    "stream": {
-    "rtf": 0.3949,
+    "rtf": 0.3532,
     "per100ms": {
-     "p50": 0.3,
-     "p95": 144.5,
-     "max": 705.1
+     "p50": 0.4,
+     "p95": 127.1,
+     "max": 591.8
     }
    },
    "live": {
     "lagMs": {
-     "p50": 82.5,
-     "p95": 327,
-     "max": 393.6
+     "p50": 84.7,
+     "p95": 284.8,
+     "max": 381
     },
-    "finishMs": 904.8
+    "finishMs": 321.9
+   },
+   "memoryMiB": {
+    "wasm": 156.9,
+    "gpu": 0,
+    "gpuPeak": 0
+   }
+  },
+  "webgpu 0.1.1, 1 thread": {
+   "info": {
+    "backend": "webgpu",
+    "components": {
+     "encoder": "webgpu",
+     "decoder": "wasm",
+     "vad": "wasm",
+     "features": "wasm",
+     "paragraphs": "wasm",
+     "languageId": "wasm"
+    },
+    "languages": [
+     "bn"
+    ],
+    "architecture": "zapformer",
+    "threads": 1,
+    "gpu": {
+     "vendor": "amd",
+     "architecture": "rdna-2",
+     "description": ""
+    },
+    "timing": {
+     "download": 284.1850000023842,
+     "load": 153.93000000715256
+    }
+   },
+   "load": [
+    {
+     "total": 630,
+     "files": 460,
+     "prepare": 160
+    },
+    {
+     "total": 446,
+     "files": 290,
+     "prepare": 150
+    },
+    {
+     "total": 446,
+     "files": 288,
+     "prepare": 152
+    },
+    {
+     "total": 442,
+     "files": 287,
+     "prepare": 148
+    },
+    {
+     "total": 440,
+     "files": 284,
+     "prepare": 150
+    },
+    {
+     "total": 452,
+     "files": 291,
+     "prepare": 155
+    },
+    {
+     "total": 444,
+     "files": 285,
+     "prepare": 152
+    },
+    {
+     "total": 451,
+     "files": 290,
+     "prepare": 155
+    },
+    {
+     "total": 439,
+     "files": 284,
+     "prepare": 149
+    },
+    {
+     "total": 435,
+     "files": 281,
+     "prepare": 147
+    },
+    {
+     "total": 445,
+     "files": 284,
+     "prepare": 154
+    }
+   ],
+   "file60s": {
+    "beam4s": 0.878,
+    "beam1s": 0.566,
+    "rtfBeam4": 0.0146
+   },
+   "stream": {
+    "rtf": 0.0804,
+    "per100ms": {
+     "p50": 0.4,
+     "p95": 34.4,
+     "max": 137.8
+    }
+   },
+   "live": {
+    "lagMs": {
+     "p50": 13.9,
+     "p95": 84,
+     "max": 93
+    },
+    "finishMs": 165.9
+   },
+   "memoryMiB": {
+    "wasm": 16.8,
+    "gpu": 149.1,
+    "gpuPeak": 149.1
+   }
+  },
+  "webgpu 0.1.1, 4 threads": {
+   "info": {
+    "backend": "webgpu",
+    "components": {
+     "encoder": "webgpu",
+     "decoder": "wasm",
+     "vad": "wasm",
+     "features": "wasm",
+     "paragraphs": "wasm",
+     "languageId": "wasm"
+    },
+    "languages": [
+     "bn"
+    ],
+    "architecture": "zapformer",
+    "threads": 4,
+    "gpu": {
+     "vendor": "amd",
+     "architecture": "rdna-2",
+     "description": ""
+    },
+    "timing": {
+     "download": 290.0049999952316,
+     "load": 139.25
+    }
+   },
+   "load": [
+    {
+     "total": 630,
+     "files": 465,
+     "prepare": 154
+    },
+    {
+     "total": 456,
+     "files": 291,
+     "prepare": 158
+    },
+    {
+     "total": 438,
+     "files": 290,
+     "prepare": 142
+    },
+    {
+     "total": 443,
+     "files": 293,
+     "prepare": 144
+    },
+    {
+     "total": 439,
+     "files": 289,
+     "prepare": 143
+    },
+    {
+     "total": 433,
+     "files": 288,
+     "prepare": 139
+    },
+    {
+     "total": 463,
+     "files": 301,
+     "prepare": 156
+    },
+    {
+     "total": 434,
+     "files": 287,
+     "prepare": 142
+    },
+    {
+     "total": 433,
+     "files": 284,
+     "prepare": 142
+    },
+    {
+     "total": 438,
+     "files": 288,
+     "prepare": 144
+    },
+    {
+     "total": 435,
+     "files": 290,
+     "prepare": 139
+    }
+   ],
+   "file60s": {
+    "beam4s": 0.691,
+    "beam1s": 0.493,
+    "rtfBeam4": 0.0115
+   },
+   "stream": {
+    "rtf": 0.0701,
+    "per100ms": {
+     "p50": 0.4,
+     "p95": 27.6,
+     "max": 105.6
+    }
+   },
+   "live": {
+    "lagMs": {
+     "p50": 13.4,
+     "p95": 63.8,
+     "max": 73.7
+    },
+    "finishMs": 136.1
+   },
+   "memoryMiB": {
+    "wasm": 64,
+    "gpu": 149.1,
+    "gpuPeak": 149.1
+   }
+  },
+  "original, 1 thread": {
+   "info": {
+    "backend": "wasm",
+    "components": {
+     "encoder": "wasm",
+     "decoder": "wasm",
+     "vad": "wasm",
+     "features": "wasm",
+     "paragraphs": "wasm",
+     "languageId": "wasm"
+    },
+    "languages": [
+     "bn"
+    ],
+    "architecture": "original (tinyasr 10), relaxed SIMD",
+    "threads": 1,
+    "timing": {
+     "download": 178.7900000065565,
+     "load": 167.6650000065565
+    }
+   },
+   "load": [
+    {
+     "total": 586,
+     "files": 404,
+     "prepare": 171
+    },
+    {
+     "total": 355,
+     "files": 180,
+     "prepare": 167
+    },
+    {
+     "total": 352,
+     "files": 179,
+     "prepare": 166
+    },
+    {
+     "total": 358,
+     "files": 183,
+     "prepare": 168
+    },
+    {
+     "total": 353,
+     "files": 179,
+     "prepare": 166
+    },
+    {
+     "total": 357,
+     "files": 179,
+     "prepare": 171
+    },
+    {
+     "total": 352,
+     "files": 177,
+     "prepare": 168
+    },
+    {
+     "total": 357,
+     "files": 180,
+     "prepare": 170
+    },
+    {
+     "total": 353,
+     "files": 180,
+     "prepare": 167
+    },
+    {
+     "total": 359,
+     "files": 183,
+     "prepare": 169
+    },
+    {
+     "total": 354,
+     "files": 179,
+     "prepare": 168
+    }
+   ],
+   "file60s": {
+    "beam4s": 10.013,
+    "beam1s": 9.303,
+    "rtfBeam4": 0.1669
+   },
+   "stream": {
+    "rtf": 1.0893,
+    "per100ms": {
+     "p50": 0.4,
+     "p95": 356.5,
+     "max": 1891.8
+    }
+   },
+   "live": {
+    "lagMs": {
+     "p50": 669.4,
+     "p95": 1576.1,
+     "max": 1875.2
+    },
+    "finishMs": 1946.7
+   },
+   "memoryMiB": {
+    "wasm": 99.3,
+    "gpu": 0,
+    "gpuPeak": 0
+   }
+  },
+  "original, 4 threads": {
+   "info": {
+    "backend": "wasm",
+    "components": {
+     "encoder": "wasm",
+     "decoder": "wasm",
+     "vad": "wasm",
+     "features": "wasm",
+     "paragraphs": "wasm",
+     "languageId": "wasm"
+    },
+    "languages": [
+     "bn"
+    ],
+    "architecture": "original (tinyasr 10), relaxed SIMD",
+    "threads": 4,
+    "timing": {
+     "download": 178.7250000089407,
+     "load": 158.5
+    }
+   },
+   "load": [
+    {
+     "total": 564,
+     "files": 377,
+     "prepare": 174
+    },
+    {
+     "total": 352,
+     "files": 187,
+     "prepare": 160
+    },
+    {
+     "total": 356,
+     "files": 189,
+     "prepare": 161
+    },
+    {
+     "total": 350,
+     "files": 187,
+     "prepare": 158
+    },
+    {
+     "total": 361,
+     "files": 193,
+     "prepare": 163
+    },
+    {
+     "total": 347,
+     "files": 184,
+     "prepare": 158
+    },
+    {
+     "total": 353,
+     "files": 187,
+     "prepare": 160
+    },
+    {
+     "total": 361,
+     "files": 187,
+     "prepare": 168
+    },
+    {
+     "total": 373,
+     "files": 195,
+     "prepare": 172
+    },
+    {
+     "total": 342,
+     "files": 178,
+     "prepare": 158
+    },
+    {
+     "total": 343,
+     "files": 179,
+     "prepare": 159
+    }
+   ],
+   "file60s": {
+    "beam4s": 3.376,
+    "beam1s": 2.98,
+    "rtfBeam4": 0.0563
+   },
+   "stream": {
+    "rtf": 0.3968,
+    "per100ms": {
+     "p50": 0.4,
+     "p95": 143.7,
+     "max": 715.9
+    }
+   },
+   "live": {
+    "lagMs": {
+     "p50": 84.2,
+     "p95": 315.7,
+     "max": 413
+    },
+    "finishMs": 903.8
    },
    "memoryMiB": {
     "wasm": 140.5,

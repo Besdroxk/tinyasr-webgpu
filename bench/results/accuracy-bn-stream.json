@@ -2,28 +2,34 @@
  "model": "bn",
  "lang": "bn",
  "mode": "stream",
- "recordings": 6,
- "minutes": 1.4,
+ "recordings": 10,
+ "minutes": 2.5,
  "browser": "159.0.4402.78",
  "webgpu": {
-  "wer": 16.95,
-  "cer": 4.79,
-  "errors": 20,
-  "words": 118
+  "wer": 15.98,
+  "cer": 5.63,
+  "errors": 35,
+  "words": 219
  },
  "wasm": {
-  "wer": 16.95,
-  "cer": 4.79,
-  "errors": 20,
-  "words": 118
+  "wer": 14.16,
+  "cer": 3.85,
+  "errors": 31,
+  "words": 219
  },
- "identicalTexts": 6,
- "differentWordsPercent": 0,
+ "original": {
+  "wer": 14.16,
+  "cer": 3.85,
+  "errors": 31,
+  "words": 219
+ },
+ "identicalTexts": 9,
+ "differentWordsPercent": 1.85,
  "wordTimes": {
-  "compared": 232,
-  "equalPercent": 100,
-  "within40msPercent": 100,
-  "meanMs": 0,
-  "maxMs": 0
+  "compared": 424,
+  "equalPercent": 94.3,
+  "within40msPercent": 99.5,
+  "meanMs": 2.5,
+  "maxMs": 80
  }
 }

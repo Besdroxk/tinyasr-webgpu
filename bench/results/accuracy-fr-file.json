@@ -6,24 +6,30 @@
  "minutes": 10.5,
  "browser": "159.0.4402.78",
  "webgpu": {
-  "wer": 8.85,
-  "cer": 3.1,
-  "errors": 132,
+  "wer": 8.79,
+  "cer": 3.06,
+  "errors": 131,
   "words": 1491
  },
  "wasm": {
+  "wer": 8.85,
+  "cer": 3.11,
+  "errors": 132,
+  "words": 1491
+ },
+ "original": {
   "wer": 8.92,
   "cer": 3.15,
   "errors": 133,
   "words": 1491
  },
- "identicalTexts": 51,
- "differentWordsPercent": 0.61,
+ "identicalTexts": 52,
+ "differentWordsPercent": 0.47,
  "wordTimes": {
-  "compared": 2934,
-  "equalPercent": 96.7,
-  "within40msPercent": 98.6,
-  "meanMs": 2.5,
+  "compared": 2940,
+  "equalPercent": 96,
+  "within40msPercent": 98.8,
+  "meanMs": 2.6,
   "maxMs": 280
  }
 }

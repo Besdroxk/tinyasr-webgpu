@@ -17,13 +17,19 @@
   "errors": 22,
   "words": 334
  },
+ "original": {
+  "wer": 6.59,
+  "cer": 1.19,
+  "errors": 22,
+  "words": 334
+ },
  "identicalTexts": 16,
  "differentWordsPercent": 0,
  "wordTimes": {
   "compared": 674,
-  "equalPercent": 96.4,
-  "within40msPercent": 98.2,
-  "meanMs": 2.8,
-  "maxMs": 200
+  "equalPercent": 95.8,
+  "within40msPercent": 97.9,
+  "meanMs": 3.5,
+  "maxMs": 280
  }
 }

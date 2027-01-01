@@ -1,0 +1,35 @@
+{
+ "model": "el",
+ "lang": "el",
+ "mode": "file",
+ "recordings": 22,
+ "minutes": 4.1,
+ "browser": "159.0.4402.78",
+ "webgpu": {
+  "wer": 8.81,
+  "cer": 3.02,
+  "errors": 48,
+  "words": 545
+ },
+ "wasm": {
+  "wer": 8.81,
+  "cer": 3.02,
+  "errors": 48,
+  "words": 545
+ },
+ "original": {
+  "wer": 8.81,
+  "cer": 3.02,
+  "errors": 48,
+  "words": 545
+ },
+ "identicalTexts": 22,
+ "differentWordsPercent": 0,
+ "wordTimes": {
+  "compared": 1088,
+  "equalPercent": 98,
+  "within40msPercent": 98.7,
+  "meanMs": 2.4,
+  "maxMs": 280
+ }
+}

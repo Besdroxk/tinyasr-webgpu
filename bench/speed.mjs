@@ -1,11 +1,12 @@
-// Speed and memory: WebGPU against the original WebAssembly build (relaxed SIMD), each with 1 and 4 CPU threads. Run it alone on the machine.
+// Speed and memory: both backends, the last version's WebGPU and the original WebAssembly build (relaxed SIMD), each with 1 and 4 CPU threads. Run it alone on the machine.
 // node bench/speed.mjs [model] [lang] [fleurs set]   writes bench/results/speed-*.json
-import fs from 'node:fs'; import os from 'node:os'; import { open, b64, helpers } from '../test/browser.mjs'; import { fleurs, join, root } from '../test/lib.mjs';
+import fs from 'node:fs'; import os from 'node:os'; import { open, b64, helpers } from '../test/browser.mjs'; import { fleurs, join, root } from '../test/lib.mjs'; import { NOW, ORIGINAL } from './original.mjs';
 const [model = 'en-ru-uk', lang = 'uk', set = 'uk_ua'] = process.argv.slice(2);
 const us = fleurs(set, 12).map((u) => u.pcm), pcm = join(us.slice(0, 8)).subarray(0, 60 * 16000), warm = join(us.slice(10)).subarray(0, 20 * 16000), out = { model, audioSeconds: pcm.length / 16000, cpu: os.cpus()[0].model.trim(), os: os.version(), configurations: {} };
-for (const [name, o] of [['webgpu, 1 thread', { backend: 'webgpu', threads: 1 }], ['webgpu, 4 threads', { backend: 'webgpu', threads: 4 }], ['wasm, 1 thread', { backend: 'wasm', threads: 1 }], ['wasm, 4 threads', { backend: 'wasm', threads: 4 }]]) {
+const KINDS = [['webgpu', NOW, 'webgpu'], ['wasm', NOW, 'wasm'], ['webgpu 0.1.1', ORIGINAL, 'webgpu'], ['original', ORIGINAL, 'wasm']];
+for (const [name, library, o] of KINDS.flatMap(([kind, library, backend]) => [1, 4].map((threads) => [`${kind}, ${threads} thread${threads > 1 ? 's' : ''}`, library, { backend, threads }]))) {
   const b = await open({ isolated: true }); out.browser = b.version;
-  await b.page.evaluate(helpers + `globalThis.X = pcm(${JSON.stringify(b64(pcm))}); globalThis.W = pcm(${JSON.stringify(b64(warm))}); (async () => { globalThis.L = await import('/dist/index.js'); })()`);
+  await b.page.evaluate(helpers + `globalThis.X = pcm(${JSON.stringify(b64(pcm))}); globalThis.W = pcm(${JSON.stringify(b64(warm))}); (async () => { globalThis.L = await import('${library}'); })()`);
   const r = await b.page.evaluate(async ([model, language, o]) => {
     const now = () => performance.now(), c = { modelBaseUrl: '/models/', model, ...o }, load = [];
     // Every measurement has a recognizer of its own, warmed up with other speech: it must not know the text already.

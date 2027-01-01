@@ -1,0 +1,35 @@
+{
+ "model": "zh",
+ "lang": "zh",
+ "mode": "file",
+ "recordings": 23,
+ "minutes": 4.2,
+ "browser": "159.0.4402.78",
+ "webgpu": {
+  "wer": 10.7,
+  "cer": 10.7,
+  "errors": 83,
+  "words": 776
+ },
+ "wasm": {
+  "wer": 10.57,
+  "cer": 10.57,
+  "errors": 82,
+  "words": 776
+ },
+ "original": {
+  "wer": 10.57,
+  "cer": 10.57,
+  "errors": 82,
+  "words": 776
+ },
+ "identicalTexts": 22,
+ "differentWordsPercent": 0.14,
+ "wordTimes": {
+  "compared": 1442,
+  "equalPercent": 93.5,
+  "within40msPercent": 96.3,
+  "meanMs": 5.4,
+  "maxMs": 240
+ }
+}
