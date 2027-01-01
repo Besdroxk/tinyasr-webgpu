@@ -3,7 +3,7 @@ name: Website
 on:
   push:
     branches: [main]
-    paths: [website/**, docs/**, bench/results/**, src/**, wasm/**, native/upstream-wasm/**, scripts/build.mjs, package.json, package-lock.json, .github/workflows/website.yml]
+    paths: [website/**, docs/**, bench/results/**, src/**, wasm/**, scripts/build.mjs, package.json, package-lock.json, .github/workflows/website.yml]
   pull_request:
     paths: [website/**, docs/**, bench/results/**, src/**, .github/workflows/website.yml]
   workflow_dispatch:

@@ -13,5 +13,6 @@ export const DOCS: Record<string, string> = {
   browsers: 'Where it runs, threads, device loss and content security policy.',
   benchmarks: 'Speed, memory and accuracy against the original WebAssembly build.',
   architecture: 'What runs on the GPU and what on the CPU, and why.',
+  upstream: 'Which version of TinyASR is inside, and what is corrected ahead of it.',
 };
 export const docOrder = (id: string): number => { const i = Object.keys(DOCS).indexOf(id); return i < 0 ? Infinity : i; };

@@ -4,11 +4,9 @@ Copyright 2026 besdroxk
 Licensed under the Apache License 2.0 (LICENSE), like TinyASR (https://github.com/dkaraush/tinyasr), of which this is a
 port. It contains or derives from these parts of TinyASR:
 
-- dist/wasm/tinyasr.wasm, tinyasr-relaxed.wasm, tinyasr-mt.wasm, tinyasr-mt-relaxed.wasm: TinyASR's published
-  WebAssembly builds (commit c2e03f26442ab2e4b9e14c3919a85eede2f86d84), unchanged.
-- dist/wasm/tinyasr-core.wasm, tinyasr-core-mt.wasm: built from TinyASR's Rust sources of the same commit, changed so
-  that the neural encoder runs outside of them and the decoder is faster (the repository's native/ and
-  scripts/patch-core.py).
+- dist/wasm/tinyasr-core*.wasm: built from TinyASR's Rust sources (commit 388ffb2eb7d3ba39d9c6b39272f2d6a47b1dc454), changed so that
+  the neural encoder can run outside of them, the decoder is faster, and known problems are corrected (the repository's
+  native/ and scripts/patch-core.py; docs/upstream.md lists the corrections).
 - src/webgpu: a reimplementation in TypeScript and WGSL of TinyASR's encoders, written after its Rust sources.
 - src/microphone.ts: the resampling of TinyASR's web demo.
 

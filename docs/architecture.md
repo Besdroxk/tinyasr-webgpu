@@ -4,8 +4,8 @@
 your code ── TinyAsr / StreamingSession          (page)
                  │ messages
              Engine ── Backend                   (Web Worker, or the page with worker: false)
-                         ├─ webgpu: WGSL encoder  +  tinyasr-core(-mt).wasm (everything else)
-                         └─ wasm:   TinyASR's own .wasm, unchanged
+                         ├─ webgpu: WGSL encoder  +  tinyasr-core (everything else)
+                         └─ wasm:   tinyasr-core (everything, with TinyASR's CPU encoder)
 ```
 
 ## What runs where on WebGPU
@@ -17,18 +17,24 @@ your code ── TinyAsr / StreamingSession          (page)
 | Decoder and beam search | CPU | Each step depends on the last one's result; every step would need a round trip to the GPU |
 | Paragraphs, language identification | CPU | Short and rare |
 
-The CPU part is TinyASR's own Rust code with a faster decoder, so its rules for streaming, segments, end of utterance, timestamps and punctuation are the original ones.
+The CPU part is TinyASR's own Rust code with a faster decoder and [a few corrections](upstream.md), so its rules for streaming, segments, end of utterance, timestamps and punctuation are the original ones.
 
 The original code calls the encoder like a function, but a GPU answers later. `scripts/patch-core.py` therefore turns the few functions that lead to the encoder into `async` ones; [`native/ext.rs`](../native/ext.rs) stops them there, hands the features to JavaScript and continues with the result. This needs neither Asyncify nor `SharedArrayBuffer`. The script checks every edit, so a changed upstream version fails to build instead of building wrongly.
 
-With threads (`tinyasr-core-mt.wasm`), the bigger steps of the decoder are shared out to helper workers on one shared memory. The results are the same for any number of threads. One rule differs from the original: that one searches on one thread during live recognition, because there the encoder takes most of the time. With the encoder on the GPU the search does, so here it uses all threads, except with `lowPower`.
+With threads, the bigger steps of the decoder are shared out to helper workers on one shared memory. The results are the same for any number of threads. One rule differs from the original: that one searches on one thread during live recognition, because there the encoder takes most of the time. With the encoder on the GPU the search does, so here it uses all threads, except with `lowPower`.
+
+## One core for both backends
+
+`tinyasr-core` contains TinyASR's CPU encoder too. Given a whole model it runs everything itself: that is the `wasm` backend. The WebGPU backend gives it the model without the encoder, and then it asks for encoder outputs. So both backends decode, segment and time words with the same code.
+
+There are four builds, and a page loads one: with or without threads (`-mt`), and with or without relaxed SIMD (`-relaxed`). The CPU encoder is faster with relaxed SIMD, so the `wasm` backend takes it where the browser has it. The WebGPU backend does not need it. Until version 0.1.1 the `wasm` backend was TinyASR's published build, unchanged.
 
 ## The two passes
 
 As in the original, a live session runs a **streaming pass**, which gives the newest words, and repeats a **full-context pass** over the current sentence, which corrects them and becomes final at a pause.
 
 - Zipformer2 streaming keeps attention and convolution state per stream in GPU buffers. Only new frames are computed.
-- Zapformer streaming recomputes a window of at most 304 feature frames, as the original does.
+- Zapformer streaming recomputes a window of at most 301 feature frames, as the original does. The last two output frames belong to the next chunk and are left out.
 - The full-context pass covers the open sentence, not the whole recording.
 
 ## Shaders
@@ -50,7 +56,7 @@ What made a measurable difference, in [numbers](benchmarks.md#where-the-time-goe
 
 What was tried and dropped:
 
-- **Relaxed SIMD** for the core: no difference in the decoder.
+- **Relaxed SIMD** for the WebGPU backend: no difference in the decoder.
 - **A shader for 4 outputs x 4 rows per invocation**, to read memory less often. It was 14 % faster on 15 s of audio with the Zapformer, but about 2.5 times slower on streaming blocks, which are too small to fill the GPU.
 
 What limits it now: a streaming block takes about 8 ms, of which about 3 ms are the browser's round trip to the GPU even with nothing to compute. `shader-f16` and subgroups were not tried; they may help on slower GPUs, which were not available for tests.
@@ -64,7 +70,7 @@ The original quantizes activations to int8 to be fast on a CPU. The GPU computes
 | the original with float activations | below 1e-3 |
 | the original as published (int8 activations) | 1 to 8 % |
 
-So the difference is the original's own rounding, not the port. Single streaming blocks, mostly at pauses, amplify any rounding: up to 0.8 % against float and 39 % against int8, and the difference fades within a few blocks. The effect on the text is in the [benchmarks](benchmarks.md): 0 to 0.6 % of the words differ, without a trend in accuracy.
+So the difference is the original's own rounding, not the port. Single streaming blocks, mostly at pauses, amplify any rounding: up to 0.8 % against float and 39 % against int8, and the difference fades within a few blocks. The effect on the text is in the [benchmarks](benchmarks.md): 0 to 0.8 % of the words differ from the original's, without a trend in accuracy.
 
 `npm run test:encoder -- <model> <language> <FLEURS set> [--float]` repeats the comparison after `bash scripts/build-core.sh debug`.
 

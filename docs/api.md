@@ -39,9 +39,25 @@ Starts live recognition: see [`StreamingSession`](#streamingsession). Further op
 
 | Option | Default | |
 | --- | --- | --- |
-| `language` | required if the model has several | One of `info.languages`, or `'auto'` |
+| `language` | required if the model has several | One of `info.languages`, a locale of one (`'en-US'`), or `'auto'` |
 | `beam` | 4 | Beam width of the full-context pass. 1 is greedy and fastest |
-| `context` | | `{ title, caption, description, score }`: text whose rare words (names, terms) recognition should favour. `score` is 1.5 by default; large values damage the rest of the text |
+| `context` | | What recognition should favour: [below](#context) |
+
+### Context
+
+Names and terms the model does not know come out right more often if you give them:
+
+```js
+await asr.transcribe(audio, { language: 'uk', context: { phrases: ['Джеррі', 'Кривий Ріг'] } });
+```
+
+| Field | |
+| --- | --- |
+| `phrases` | Words or phrases as they should be written. At most 1024; very long ones (over 20 of the model's tokens) are left out |
+| `title`, `caption`, `description` | Any text about the recording, such as a chat's or a video's. Its rare words are picked out, up to 32. The title counts most |
+| `score` | Strength, 1.3 by default. Large values damage the rest of the text |
+
+Context works on the full-context pass, so in live recognition a name can be corrected a moment after it appears. It needs a beam: with `beam: 1` a beam of 2 is used. With `lowPower`, context counts only when a sentence ends.
 
 ### `asr.detectLanguage(audio, { candidates, signal })`
 

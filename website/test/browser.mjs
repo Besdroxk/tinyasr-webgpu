@@ -38,7 +38,7 @@ const load = async (page, query) => { await page.goto(`${site}demo/?models=/mode
 
 await Promise.all([
   test('pages: no errors, nothing wider than the screen', { colorScheme: 'light' }, async (page) => {
-    for (const [width, size] of [[1280, 'wide'], [360, 'narrow']]) for (const p of ['', 'demo/', 'docs/api/', 'docs/models/', 'docs/browsers/', 'docs/benchmarks/', 'docs/architecture/']) {
+    for (const [width, size] of [[1280, 'wide'], [360, 'narrow']]) for (const p of ['', 'demo/', 'docs/api/', 'docs/models/', 'docs/browsers/', 'docs/benchmarks/', 'docs/architecture/', 'docs/upstream/']) {
       await page.setViewportSize({ width, height: 800 });
       await page.goto(site + p);
       const over = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
@@ -55,6 +55,8 @@ await Promise.all([
     assert.match(await page.textContent('#facts'), /WebGPU.*CPU threads[2-9]/s);
     await page.setInputFiles('#file', recording); await status(page, '^Done');
     const got = await page.textContent('#transcript'); assert.ok(recognized(got) > 0.8, got);
+    const littoral = fs.readFileSync(path.join(audio, 'test.tsv'), 'utf8').split('\n').map((l) => l.split('\t')).find((c) => c[3]?.includes('littoral') && fs.existsSync(path.join(audio, c[1])));
+    await page.fill('#phrases', 'Oravec, littoral'); await page.setInputFiles('#file', path.join(audio, littoral[1])); await page.waitForFunction(() => /^Done/.test(document.querySelector('#status').textContent) && /littoral/.test(document.querySelector('#transcript').textContent), null, { timeout: 20000 });
     await page.check('#times'); assert.ok(await page.$('#transcript small')); await page.screenshot({ path: `${shots}/demo-file.png`, fullPage: true });
     await page.click('#load'); await status(page, '^Ready');
   }),

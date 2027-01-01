@@ -1,7 +1,7 @@
 {
   "name": "tinyasr-webgpu",
-  "version": "0.1.1",
-  "description": "On-device multilingual speech recognition in the browser: TinyASR with its neural encoder on WebGPU, and the original WebAssembly build as an optional backend. Streaming, word timestamps, punctuation, language identification.",
+  "version": "0.2.0",
+  "description": "On-device multilingual speech recognition in the browser: TinyASR with its neural encoder on WebGPU, and WebAssembly as an optional backend. Streaming, word timestamps, punctuation, language identification.",
   "keywords": [
     "speech-recognition",
     "speech-to-text",
@@ -61,7 +61,7 @@
     "build:core": "bash scripts/build-core.sh",
     "typecheck": "tsc -p .",
     "test": "npm run typecheck && node test/unit.test.mjs && node test/api.test.mjs",
-    "test:extra": "node test/extra.test.mjs && node test/limits.test.mjs",
+    "test:extra": "node test/extra.test.mjs && node test/limits.test.mjs && node test/live.test.mjs",
     "test:encoder": "node test/encoder.test.mjs",
     "test:bundlers": "node test/bundlers.test.mjs",
     "bench:accuracy": "node bench/accuracy.mjs",

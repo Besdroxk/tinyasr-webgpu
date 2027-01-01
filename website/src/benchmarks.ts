@@ -8,6 +8,6 @@ export const speed = [
   { model: 'English, Russian, Ukrainian', runs: enRuUk.configurations },
   { model: 'Bengali', runs: bn.configurations },
 ].flatMap(({ model, runs }) => ([1, 4] as const).map((n) => {
-  const gpu = runs[n === 1 ? 'webgpu, 1 thread' : 'webgpu, 4 threads'].file60s.beam4s, cpu = runs[n === 1 ? 'wasm, 1 thread' : 'wasm, 4 threads'].file60s.beam4s;
-  return { model, threads: n, webgpu: seconds(gpu), wasm: seconds(cpu), faster: times(cpu / gpu) };
+  const gpu = runs[n === 1 ? 'webgpu, 1 thread' : 'webgpu, 4 threads'].file60s.beam4s, original = runs[n === 1 ? 'original, 1 thread' : 'original, 4 threads'].file60s.beam4s;
+  return { model, threads: n, webgpu: seconds(gpu), original: seconds(original), faster: times(original / gpu) };
 }));

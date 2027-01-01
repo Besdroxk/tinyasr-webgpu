@@ -29,7 +29,7 @@ Cross-Origin-Opener-Policy: same-origin
 Cross-Origin-Embedder-Policy: require-corp
 ```
 
-Without the headers they run on one thread, and `info.threads` says 1. If the page forbids the helper threads, the WebGPU backend goes on with one; the WebAssembly backend fails, so give it `threads: 1`.
+Without the headers they run on one thread, and `info.threads` says 1. If the page forbids the helper threads, recognition goes on with one.
 
 ## Content Security Policy
 

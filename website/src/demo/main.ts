@@ -7,7 +7,7 @@ const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as 
 const ui = {
   form: $<HTMLFormElement>('load-form'), model: $<HTMLSelectElement>('model'), backend: $<HTMLSelectElement>('backend'), load: $<HTMLButtonElement>('load'), cancel: $<HTMLButtonElement>('cancel'),
   progress: $<HTMLProgressElement>('progress'), status: $('status'), controls: $<HTMLFieldSetElement>('controls'), microphone: $<HTMLButtonElement>('microphone'), file: $<HTMLInputElement>('file'),
-  fileLabel: $('file-label'), language: $<HTMLSelectElement>('language'), times: $<HTMLInputElement>('times'), copy: $<HTMLButtonElement>('copy'), transcript: $('transcript'), facts: $('facts'),
+  fileLabel: $('file-label'), language: $<HTMLSelectElement>('language'), phrases: $<HTMLInputElement>('phrases'), times: $<HTMLInputElement>('times'), copy: $<HTMLButtonElement>('copy'), transcript: $('transcript'), facts: $('facts'),
 };
 const query = new URLSearchParams(location.search); // ?model=, ?backend=, ?models=<folder with the model files>
 const transcript = new Transcript(ui.transcript);
@@ -15,6 +15,9 @@ let asr: TinyAsr | undefined, session: StreamingSession | undefined, loading: Ab
 
 const status = (text: string, failed = false) => { ui.status.textContent = text; ui.status.classList.toggle('failed', failed); };
 const failed = (e: unknown) => { if ((e as Error).name === 'AbortError') status('Cancelled.'); else status((e as Error).message, true); };
+
+/** What to listen for, separated by commas. */
+const context = () => ({ phrases: ui.phrases.value.split(',').map((p) => p.trim()).filter(Boolean) });
 
 async function showFacts(): Promise<void> {
   if (!asr) { ui.facts.replaceChildren(); return; }
@@ -62,13 +65,13 @@ async function load(): Promise<void> {
 /** While the microphone runs, only it can be used. */
 function listening(on: boolean): void {
   ui.microphone.textContent = on ? 'Stop microphone' : 'Start microphone';
-  ui.load.disabled = ui.file.disabled = ui.language.disabled = on;
+  ui.load.disabled = ui.file.disabled = ui.language.disabled = ui.phrases.disabled = on;
   ui.fileLabel.classList.toggle('disabled', on);
   if (!on) session = undefined;
 }
 
 async function startMicrophone(recognizer: TinyAsr): Promise<void> {
-  const s = (session = recognizer.stream({ language: ui.language.value }));
+  const s = (session = recognizer.stream({ language: ui.language.value, context: context() }));
   let open: readonly Word[] = [], tail: readonly Word[] = [];
   s.on('event', (e) => {
     if (e.type === 'partial') ({ open, tail } = e);
@@ -111,6 +114,7 @@ async function openFile(recognizer: TinyAsr, file: File): Promise<void> {
     const words: Word[] = [];
     const result = await recognizer.transcribe(await decodeAudio(file), {
       language: ui.language.value,
+      context: context(),
       onProgress: (p) => { ui.progress.value = p; },
       onSegment: (s) => { words.push(...s.words); transcript.show({ final: words }); },
     });

@@ -35,7 +35,7 @@ await session.startMicrophone();`;
     <div class="scroll">
       <table class="speed">
         <thead><tr><th>Model</th><th>CPU threads</th><th>WebGPU</th><th>Original</th><th>Faster by</th></tr></thead>
-        <tbody>{speed.map((r) => <tr><td>{r.model}</td><td>{r.threads}</td><td><strong>{r.webgpu}</strong></td><td>{r.wasm}</td><td>{r.faster}</td></tr>)}</tbody>
+        <tbody>{speed.map((r) => <tr><td>{r.model}</td><td>{r.threads}</td><td><strong>{r.webgpu}</strong></td><td>{r.original}</td><td>{r.faster}</td></tr>)}</tbody>
       </table>
     </div>
     <p>Other devices give other results. <a href={to('docs/benchmarks/')}>Method, streaming, memory and accuracy</a></p>
@@ -54,8 +54,8 @@ await session.startMicrophone();`;
     <dl class="facts">
       <div><dt>{Object.keys(MODELS).length} language packs</dt><dd>30 to 40 MB each, downloaded once and kept in the browser's cache. One of them holds English, Russian and Ukrainian.</dd></div>
       <div><dt>Live and full-context recognition</dt><dd>Interim words appear while you speak and are corrected once the sentence is complete.</dd></div>
-      <div><dt>More than words</dt><dd>Punctuation, paragraphs, a start and an end for each word, end-of-utterance detection, language identification.</dd></div>
-      <div><dt>A choice of backend</dt><dd>WebGPU, or TinyASR's original WebAssembly where WebGPU is missing. The library always tells you which one runs.</dd></div>
+      <div><dt>More than words</dt><dd>Punctuation, paragraphs, a start and an end for each word, end-of-utterance detection, language identification. Give it names and terms, and it listens for them.</dd></div>
+      <div><dt>A choice of backend</dt><dd>WebGPU, or WebAssembly where WebGPU is missing. The library always tells you which one runs.</dd></div>
       <div><dt>Small to add</dt><dd>No runtime dependencies, TypeScript types included, work done in a Web Worker.</dd></div>
       <div><dt>Browsers</dt><dd>Tested in Edge on Windows. Others with WebGPU are expected to work: <a href={to('docs/browsers/')}>see the list</a>.</dd></div>
     </dl>

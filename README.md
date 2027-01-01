@@ -26,11 +26,12 @@
   <a href="docs/browsers.md">Browser support</a>
 </p>
 
-This is [TinyASR](https://github.com/dkaraush/tinyasr) with its neural encoder on **WebGPU**, plus the original WebAssembly build as an optional second backend.
+This is [TinyASR](https://github.com/dkaraush/tinyasr) with its neural encoder on **WebGPU**, and with WebAssembly as an optional second backend.
 
 - 38 model files covering TinyASR's languages, 30 to 40 MB each, among them Ukrainian, English and Russian in one file
 - live transcription with interim words, and full-context transcription of recordings
 - punctuation, capitalization, paragraphs, word timestamps, end-of-utterance detection, language identification
+- hints: give it names and terms, and it listens for them
 - runs in a Web Worker; no runtime dependencies; TypeScript types included
 - audio never leaves the device: the only network traffic is the model download
 
@@ -40,10 +41,10 @@ This is [TinyASR](https://github.com/dkaraush/tinyasr) with its neural encoder o
 
 | | WebGPU | Original WebAssembly |
 | --- | --- | --- |
-| Ordinary page (1 CPU thread) | **0.72 s** | 4.25 s |
-| Cross-origin isolated page (4 CPU threads) | **0.49 s** | 1.50 s |
+| Ordinary page (1 CPU thread) | **0.74 s** | 4.30 s |
+| Cross-origin isolated page (4 CPU threads) | **0.50 s** | 1.54 s |
 
-On recordings, the word error rates of the two are equal within 0.3 percentage points in the five languages tested. Method, streaming, memory and accuracy: [benchmarks](docs/benchmarks.md).
+On recordings, the word error rates of the two are equal within 0.8 percentage points in the seven languages tested. Method, streaming, memory and accuracy: [benchmarks](docs/benchmarks.md).
 
 ## Install
 
@@ -80,12 +81,20 @@ const { text } = await session.finish();
 
 Your own audio works the same way: `session.push(samples)` takes 16 kHz mono `Float32Array` or `Int16Array`, or `{ data, sampleRate }` or an `AudioBuffer`.
 
+## Names and terms
+
+```js
+await asr.transcribe(audio, { language: 'uk', context: { phrases: ['Джеррі', 'Кривий Ріг'] } });
+```
+
+This works in live sessions too, and a title or description can be given instead of a list: [context](docs/api.md#context).
+
 ## Choose the backend
 
 | `backend` | |
 | --- | --- |
 | `'webgpu'` (default) | Fails with the code `WEBGPU_UNAVAILABLE` where WebGPU can't be used. |
-| `'wasm'` | The original implementation, on the CPU. |
+| `'wasm'` | Everything on the CPU. |
 | `'auto'` | WebGPU, else WebAssembly. |
 
 There is no silent fallback: `asr.info.backend` always says what is running, `asr.info.components` where each part runs, and `asr.info.fallbackReason` why `'auto'` did not take WebGPU.
@@ -116,6 +125,8 @@ In Next.js, call the library from client components only ([example](examples/nex
 - [Browser support](docs/browsers.md)
 - [Architecture](docs/architecture.md)
 - [Benchmarks](docs/benchmarks.md)
+- [Relation to TinyASR: version, corrections, updating](docs/upstream.md)
+- [Changelog](CHANGELOG.md)
 
 ## Development
 

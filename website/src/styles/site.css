@@ -50,7 +50,7 @@ th { color: var(--dim); font-weight: 600; font-size: .92em; }
 .button.main { background: var(--pink); border-color: var(--pink); color: #1c0510; }
 .button.main:hover { filter: brightness(1.08); }
 .button:disabled, .button.disabled, fieldset:disabled .button { opacity: .5; cursor: default; }
-select { font: inherit; color: inherit; max-width: 100%; padding: .55rem .6rem; border: 1px solid var(--line); border-radius: .5rem; background: var(--bg); }
+select, input[type="text"] { font: inherit; color: inherit; max-width: 100%; padding: .55rem .6rem; border: 1px solid var(--line); border-radius: .5rem; background: var(--bg); }
 
 /* front page */
 main > section { margin-top: 5rem; }
@@ -96,7 +96,7 @@ section > p { max-width: 46rem; }
 .demo { padding-top: 2.5rem; max-width: 56rem; }
 .panel { display: flex; flex-wrap: wrap; align-items: end; gap: .9rem 1rem; margin: 0; padding: 1.1rem; border: 1px solid var(--line); border-radius: .6rem; background: var(--raised); }
 .panel label:not(.button) { display: grid; gap: .2rem; min-width: 0; font-size: .92rem; color: var(--dim); }
-.panel label select { font-size: 1rem; color: var(--text); }
+.panel label :is(select, input[type="text"]) { font-size: 1rem; color: var(--text); }
 .panel label.check { display: flex; align-items: center; gap: .4rem; padding-block: .65rem; }
 .panel label:not(.button) { max-width: 100%; }
 .panel label:has(#model) { flex: 0 1 22rem; grid-template-columns: minmax(0, 1fr); }
